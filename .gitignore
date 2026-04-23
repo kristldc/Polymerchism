@@ -1,0 +1,12 @@
+# Ignore compiled Java files
+*.class
+bin/
+
+# Ignore Eclipse metadata (Paths vary per computer)
+.settings/
+.project
+.classpath
+
+# Ignore OS-specific files
+Thumbs.db
+.DS_Store
