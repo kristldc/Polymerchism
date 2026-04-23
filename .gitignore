@@ -1,12 +1,21 @@
-# Ignore compiled Java files
+# Java build files
 *.class
 bin/
+*.jar
+*.war
+*.ear
 
-# Ignore Eclipse metadata (Paths vary per computer)
+# Eclipse files
 .settings/
 .project
 .classpath
+.metadata/
+.recommenders/
 
-# Ignore OS-specific files
+# JavaFX deployment files
+*.jnlp
+*.deploy/
+
+# OS files
 Thumbs.db
 .DS_Store
