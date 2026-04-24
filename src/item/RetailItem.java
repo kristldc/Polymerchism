@@ -9,7 +9,7 @@ public class RetailItem extends Item {
 	private ProductType type;
 	private double unitPrice;
 	private double profitPercentage;
-	private String imagePath;
+	private String imagePath; //not set yet; for later when javafx na
 	private boolean isAvailable;
 	private ArrayList<MaterialRequirement> neededMaterials;
 	
