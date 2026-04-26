@@ -20,8 +20,11 @@ public class User {
     return this.role;
   }
 
+  //this method allows login without getting the password
   public boolean login(String inputPassword){
     return this.password.equals(inputPassword);
   }
-  
+
+  //abstract method for the dashboard access
+  public abstract void accessDashboard();
 }
