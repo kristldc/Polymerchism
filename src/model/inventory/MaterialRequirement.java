@@ -1,4 +1,4 @@
-package item;
+package model.inventory;
 
 public class MaterialRequirement {
 	private BaseMaterial material;

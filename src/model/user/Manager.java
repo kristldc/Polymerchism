@@ -1,4 +1,4 @@
-package user;
+package model.user;
 
 public class Manager extends User{
   //constructor

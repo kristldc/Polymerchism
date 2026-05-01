@@ -1,9 +1,9 @@
-package item;
+package model.inventory;
 
 import java.util.ArrayList;
 
-import enums.ItemSize;
-import enums.ProductType;
+import model.menu.ItemSize;
+import model.menu.ProductType;
 
 public class RetailItem extends Item {
 	private ProductType type;

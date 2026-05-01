@@ -1,4 +1,4 @@
-package order;
+package model.sales;
 
 public class OrderEntry {
 

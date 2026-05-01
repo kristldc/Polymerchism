@@ -1,10 +1,6 @@
-package system;
+package model.inventory;
 
 import java.util.ArrayList;
-
-import item.BaseMaterial;
-import item.Item;
-import item.RetailItem;
 
 public class Inventory {
 	private ArrayList<Item> itemList;

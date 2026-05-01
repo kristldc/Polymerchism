@@ -1,4 +1,4 @@
-package user;
+package model.user;
 
 public class Cashier extends User{
   //constructor

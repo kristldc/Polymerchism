@@ -1,8 +1,8 @@
-package system;
+package model.menu;
 
 import java.util.ArrayList;
 
-import item.RetailItem;
+import model.inventory.RetailItem;
 
 public class Menu {
 	private ArrayList<RetailItem> retailItemList;

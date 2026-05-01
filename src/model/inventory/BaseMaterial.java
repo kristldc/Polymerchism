@@ -1,6 +1,6 @@
-package item;
+package model.inventory;
 
-import enums.ItemSize;
+import model.menu.ItemSize;
 
 public class BaseMaterial extends Item {
 	private String unit;

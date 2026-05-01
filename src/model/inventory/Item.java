@@ -1,6 +1,6 @@
-package item;
+package model.inventory;
 
-import enums.ItemSize;
+import model.menu.ItemSize;
 
 //BASE MATERIALS NEED TO BE INITIALIZED FIRST BEFORE RETAIL ITEMS SINCE THE 
 //PRODUCT PRICE FOR RETAIL ITEMS ARE CALCULATED FROM THEIR COST
