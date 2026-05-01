@@ -45,4 +45,9 @@ public class RetailItem extends Item {
 	private void setAvailability(boolean ipt) {
 		this.isAvailable = (ipt == true) ? true : false;
 	}
+	
+	//profit input should be in decimal
+	private void setProfitPercentage(double profit) {
+		this.profitPercentage = profit;
+	}
 }

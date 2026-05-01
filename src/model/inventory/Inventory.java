@@ -15,7 +15,7 @@ public class Inventory {
 	}
 	
 	// returns a list containing all RetailItem objects in itemList
-	private ArrayList<RetailItem> getRetailItems() {
+	public ArrayList<RetailItem> getRetailItems() {
 		ArrayList<RetailItem> retailItemList = new ArrayList<>();
 		
 		for(Item itm: itemList) {
