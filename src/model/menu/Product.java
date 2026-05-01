@@ -1,16 +1,20 @@
-package model.inventory;
+package model.menu;
 
 import java.util.ArrayList;
 
-public class RetailItem extends Item {
+import model.inventory.Item;
+import model.inventory.ItemSize;
+
+public class Product extends Item {
 	private ProductType type;
 	private double unitPrice;
 	private double profitPercentage;
 	private String imagePath; //not set yet; for later when javafx na
 	private boolean isAvailable;
 	private ArrayList<MaterialRequirement> neededMaterials;
+	private boolean isPriceOutdated;
 	
-	RetailItem(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
+	public Product(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
 		super(id, name, desc, qty, size);
 		this.type = type;
 		this.profitPercentage = profit;
@@ -18,6 +22,7 @@ public class RetailItem extends Item {
 		this.neededMaterials = neededMats;
 		super.setUnitCost(computeBaseCost());
 		this.unitPrice = this.computeSellingPrice();
+		this.isPriceOutdated = false;
 	}
 	
 	private double computeBaseCost() {
@@ -37,17 +42,21 @@ public class RetailItem extends Item {
 	}
 	
 	//GETTER METHODS
-	ArrayList<MaterialRequirement> getNeededMaterials() {
+	public ArrayList<MaterialRequirement> getNeededMaterials() {
 		return this.neededMaterials;
 	}
 	
 	//SETTER METHODS
-	private void setAvailability(boolean ipt) {
+	public void setAvailability(boolean ipt) {
 		this.isAvailable = (ipt == true) ? true : false;
 	}
 	
 	//profit input should be in decimal
 	private void setProfitPercentage(double profit) {
 		this.profitPercentage = profit;
+	}
+	
+	public void setPriceOutdated(boolean ipt) {
+		this.isPriceOutdated = ipt;
 	}
 }

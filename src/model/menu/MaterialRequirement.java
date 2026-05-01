@@ -1,4 +1,6 @@
-package model.inventory;
+package model.menu;
+
+import model.inventory.BaseMaterial;
 
 //MATERIAL, REQUIRED QUANTITY
 public class MaterialRequirement {
@@ -12,12 +14,13 @@ public class MaterialRequirement {
 	
 	//GETTER METHODS
 	// returns material of the MaterialRequirement
-	BaseMaterial getBaseMaterial() { 
+	public BaseMaterial getBaseMaterial() { 
 		return this.material; 
 	}
 	
 	// returns requiredQuantity of the MaterialRequirement
-	int getRequiredQuantity() {
+	public int getRequiredQuantity() {
 		return this.requiredQuantity;	
 	}
+	
 }

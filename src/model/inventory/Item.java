@@ -13,7 +13,7 @@ public abstract class Item {
 	private static final int lowStockQuantity = 10;
 	
 	//constructor w/o cost for retailItem (cost is computed separately)
-	Item(String id, String name, String desc, int qty, ItemSize size){
+	protected Item(String id, String name, String desc, int qty, ItemSize size){
 		this.id = id;
 		this.name = name;
 		this.description = desc;
@@ -32,7 +32,7 @@ public abstract class Item {
 	}
 	
 	//returns true if item is low in stock, false otherwise
-	private boolean isLowStock() {
+	public boolean isLowStock() {
 		if(this.quantity <= lowStockQuantity) {
 			return true;
 		}
@@ -53,7 +53,7 @@ public abstract class Item {
 	}
 	
 	//add item quantity
-	void addStock(int qty) {
+	public void addStock(int qty) {
 		this.quantity += qty;
 	}
 	
@@ -62,7 +62,7 @@ public abstract class Item {
 		return this.name;	
 	}
 	
-	protected double getUnitCost() {
+	public double getUnitCost() {
 		return this.unitCost;
 	}
 	
@@ -73,5 +73,9 @@ public abstract class Item {
 	//SETTER METHODS
 	protected void setUnitCost(double cost) {
 		this.unitCost = cost; 
+	}
+
+	protected Object getItemId() {
+		return this.id;
 	}
 }
