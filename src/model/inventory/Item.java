@@ -1,7 +1,5 @@
 package model.inventory;
 
-import model.menu.ItemSize;
-
 //BASE MATERIALS NEED TO BE INITIALIZED FIRST BEFORE RETAIL ITEMS SINCE THE 
 //PRODUCT PRICE FOR RETAIL ITEMS ARE CALCULATED FROM THEIR COST
 public abstract class Item {
@@ -12,9 +10,9 @@ public abstract class Item {
 	private int quantity;
 	private ItemSize size;
 	
-	private static final int lowStockQuantity = 5;
+	private static final int lowStockQuantity = 10;
 	
-	//SAAN KUKUNIN ANG COSTTT
+	//constructor w/o cost for retailItem (cost is computed separately)
 	Item(String id, String name, String desc, int qty, ItemSize size){
 		this.id = id;
 		this.name = name;
@@ -22,7 +20,8 @@ public abstract class Item {
 		this.quantity = qty;
 		this.size = size;
 	}
-	
+
+	//constructor w/ cost for baseItem
 	Item(String id, String name, String desc, int qty, ItemSize size, double cost){
 		this.id = id;
 		this.name = name;
@@ -32,6 +31,7 @@ public abstract class Item {
 		this.unitCost = cost;
 	}
 	
+	//returns true if item is low in stock, false otherwise
 	private boolean isLowStock() {
 		if(this.quantity <= lowStockQuantity) {
 			return true;
@@ -39,21 +39,39 @@ public abstract class Item {
 		return false;
 	}
 	
-	private void deductStock(int qty) {
+	//deduct item quantity if has sufficient quantity, prints out message otherwise
+	void deductStock(int qty) {
 		if(qty > this.quantity) {
-			System.out.println("CANT DEDUCT STOCK. QTY MORE THAT QTY OF ITEM");
+			System.out.println("CANT DEDUCT STOCK. INPUTTED QTY MORE THAT QTY OF ITEM");
 			return;
 		}
 		this.quantity -= qty;
+		
+		if(this.isLowStock()) {
+			//notify Manager and Cashier
+		}
 	}
 	
-	private void addStock(int qty) {
+	//add item quantity
+	void addStock(int qty) {
 		this.quantity += qty;
 	}
 	
-	private String getName() { return this.name;	}
-	protected double getUnitCost() { return this.unitCost; }
-	protected int getQuantity() { return this.quantity; }
+	//GETTER METHODS
+	protected String getName() {
+		return this.name;	
+	}
 	
-	protected void setUnitCost(double cost) { this.unitCost = cost; }
+	protected double getUnitCost() {
+		return this.unitCost;
+	}
+	
+	protected int getQuantity() {
+		return this.quantity; 
+	}
+	
+	//SETTER METHODS
+	protected void setUnitCost(double cost) {
+		this.unitCost = cost; 
+	}
 }

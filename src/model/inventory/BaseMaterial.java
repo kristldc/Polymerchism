@@ -1,10 +1,9 @@
 package model.inventory;
 
-import model.menu.ItemSize;
-
 public class BaseMaterial extends Item {
-	private String unit;
+	private String unit; //piece or print; iniisip ko pa ung necessary pa ba to
 	
+	//qty here is initial qty of the stock
 	BaseMaterial(String id, String name, String desc, int qty, ItemSize size, String unit, double cost) {
 		super(id, name, desc, qty, size, cost);
 		this.unit = unit;

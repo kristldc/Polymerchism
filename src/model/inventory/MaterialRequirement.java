@@ -1,5 +1,6 @@
 package model.inventory;
 
+//MATERIAL, REQUIRED QUANTITY
 public class MaterialRequirement {
 	private BaseMaterial material;
 	private int requiredQuantity;
@@ -9,7 +10,15 @@ public class MaterialRequirement {
 		this.requiredQuantity = qty;
 	}
 	
-	protected BaseMaterial getBaseMaterial() { return this.material; }
+	//GETTER METHODS
 	
-	protected int getRequiredQuantity() { return this.requiredQuantity;	}
+	// returns material of the MaterialRequirement
+	BaseMaterial getBaseMaterial() { 
+		return this.material; 
+	}
+	
+	// returns requiredQuantity of the MaterialRequirement
+	int getRequiredQuantity() {
+		return this.requiredQuantity;	
+	}
 }

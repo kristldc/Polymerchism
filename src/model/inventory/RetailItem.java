@@ -2,9 +2,6 @@ package model.inventory;
 
 import java.util.ArrayList;
 
-import model.menu.ItemSize;
-import model.menu.ProductType;
-
 public class RetailItem extends Item {
 	private ProductType type;
 	private double unitPrice;
@@ -17,7 +14,7 @@ public class RetailItem extends Item {
 		super(id, name, desc, qty, size);
 		this.type = type;
 		this.profitPercentage = profit;
-		this.isAvailable = (super.getQuantity() > 0) ? true : false;
+		this.isAvailable = (super.getQuantity() > 0) ? true : false; //if initial value of qty is more than 0, then sets isAvailalbe to true, false otherwise
 		this.neededMaterials = neededMats;
 		super.setUnitCost(computeBaseCost());
 		this.unitPrice = this.computeSellingPrice();
@@ -39,5 +36,13 @@ public class RetailItem extends Item {
 		return (super.getQuantity() >= qty) ? true : false;
 	}
 	
-	private void setAvailability(boolean ipt) { this.isAvailable = (ipt == true) ? true : false; }
+	//GETTER METHODS
+	ArrayList<MaterialRequirement> getNeededMaterials() {
+		return this.neededMaterials;
+	}
+	
+	//SETTER METHODS
+	private void setAvailability(boolean ipt) {
+		this.isAvailable = (ipt == true) ? true : false;
+	}
 }
