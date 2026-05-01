@@ -27,4 +27,7 @@ public class User {
 
   //abstract method for the dashboard access
   public abstract void accessDashboard();
+
+  //abstract method for transactions (could be basic or managerial)
+  public abstract void transact(ArrayList<Transaction> transactions, Inventory inventory, double amount);
 }
