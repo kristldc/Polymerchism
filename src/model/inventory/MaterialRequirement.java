@@ -11,7 +11,6 @@ public class MaterialRequirement {
 	}
 	
 	//GETTER METHODS
-	
 	// returns material of the MaterialRequirement
 	BaseMaterial getBaseMaterial() { 
 		return this.material; 

@@ -2,6 +2,8 @@ package model.inventory;
 
 import java.util.ArrayList;
 
+import model.menu.Menu;
+
 public class Inventory {
 	private ArrayList<Item> itemList;
 	
@@ -47,8 +49,10 @@ public class Inventory {
 	
 	// creates new RetailItem object and adds it to itemList
 	// validation checking shall be implemented in controllers
-	private void addNewRetailItem(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
+	private void addNewRetailItem(Menu menu, String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
 		itemList.add(new RetailItem(id, name, desc, qty, size, type, profit, neededMats));
+		//update menu
+		menu.updateItemList(this.getRetailItems());
 	}
 	
 	// restocks BaseMaterial based on inputted quantity

@@ -11,4 +11,8 @@ public class Menu {
 		this.retailItemList = new ArrayList<>();
 	}
 	
+	//SETTER METHODS
+	public void updateItemList(ArrayList<RetailItem> itemList) {
+		this.retailItemList = itemList;
+	}
 }
