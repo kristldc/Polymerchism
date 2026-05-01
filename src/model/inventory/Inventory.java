@@ -1,12 +1,13 @@
 package model.inventory;
 
 import java.util.ArrayList;
-
 import model.menu.Menu;
 
 public class Inventory {
 	private ArrayList<Item> itemList;
-	
+	private double totalBalance; //cash is technically a resource to keep track of as well
+
+	//constructor
 	Inventory(){
 		this.itemList = new ArrayList<>();
 	}
@@ -93,5 +94,17 @@ public class Inventory {
 		else {
 			System.out.println("FAILED TO RESTOCK " + retailItem.getName());
 		}
+	}
+
+	//returns overall total balance
+	public double getTotalBalance() {
+	    return totalBalance;
+		}
+
+	//updates overall total balance
+	public void updateBalance(double amountIn, double amountOut) {
+		//dynammic implementation of payment/expenses with or without change
+	    totalBalance += amountIn;
+	    totalBalance -= amountOut;
 	}
 }
