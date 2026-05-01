@@ -19,12 +19,12 @@ public class Manager extends User{
   public void manageInventory(){}
 
   //this method allows manager to manually update total restaurant balance
-  public void transact(ArrayList<Transaction> transactions, Inventory inventory, double amountIn, double amountOut) {
+  public void transact(ArrayList<Transaction> transactions, Inventory inventory, double amount) {
 
-    inventory.updateBalance(amountIn, amountOut);
+    inventory.updateBalance(0, amount);
     inventory.restockBaseMaterial(baseMat, 100);
 
-    Transaction t = new Transaction(TransactionType.RESTOCK, UserRole.MANAGER, this.getUsername(), amountIn, amountOut, inventory.getTotalBalance());
+    Transaction t = new Transaction(TransactionType.RESTOCK, UserRole.MANAGER, this.getUsername(), 0, amount, inventory.getTotalBalance());
 
     transactions.add(t);
   }
