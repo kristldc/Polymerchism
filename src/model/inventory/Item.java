@@ -58,7 +58,7 @@ public abstract class Item {
 	}
 	
 	//GETTER METHODS
-	protected String getName() {
+	public String getName() {
 		return this.name;	
 	}
 	
@@ -75,7 +75,15 @@ public abstract class Item {
 		this.unitCost = cost; 
 	}
 
-	protected Object getItemId() {
+	public Object getItemId() {
 		return this.id;
+	}
+	
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public void setDescription(String desc) {
+		this.description = desc;
 	}
 }

@@ -37,6 +37,12 @@ public class Product extends Item {
 		return super.getUnitCost() * (1 + this.profitPercentage / 100);
 	}
 	
+	void updateSellingPrice() {
+		super.setUnitCost(this.computeBaseCost());
+		this.computeSellingPrice();
+		this.isPriceOutdated = false;
+	}
+	
 	private boolean hasSufficientStock(int qty) {
 		return (super.getQuantity() >= qty) ? true : false;
 	}
@@ -46,17 +52,37 @@ public class Product extends Item {
 		return this.neededMaterials;
 	}
 	
+	public boolean getAvailability() {
+		return this.isAvailable;
+	}
+	
+	public double getUnitPrice() {
+	    return this.unitPrice;
+	}
+
+	public double getProfitPercentage() {
+	    return this.profitPercentage;
+	}
+	
+	public boolean isPriceOutdated() {
+		return this.isPriceOutdated;
+	}
+	
 	//SETTER METHODS
 	public void setAvailability(boolean ipt) {
 		this.isAvailable = (ipt == true) ? true : false;
 	}
 	
 	//profit input should be in decimal
-	private void setProfitPercentage(double profit) {
+	void setProfitPercentage(double profit) {
 		this.profitPercentage = profit;
 	}
 	
 	public void setPriceOutdated(boolean ipt) {
 		this.isPriceOutdated = ipt;
+	}
+	
+	public void setNeededMaterials(ArrayList<MaterialRequirement> mats) {
+	    this.neededMaterials = mats;
 	}
 }
