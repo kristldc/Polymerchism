@@ -1,6 +1,11 @@
 package model.user;
 
-public class User {
+import java.util.ArrayList;
+
+import model.inventory.Inventory;
+import model.sales.Transaction;
+
+public abstract class User {
   protected String username;
   protected String password;
   protected String role;
