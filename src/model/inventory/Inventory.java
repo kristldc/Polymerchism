@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import model.menu.Menu;
 import model.menu.Product;
 import model.menu.ProductType;
+import model.sales.Order;
+import model.sales.OrderEntry;
 import model.menu.MaterialRequirement;
 
 public class Inventory {
@@ -11,7 +13,7 @@ public class Inventory {
 	private double totalBalance; //cash is technically a resource to keep track of as well
 
 	//constructor
-	Inventory(){
+	public Inventory(){
 		this.itemList = new ArrayList<>();
 	}
 	
@@ -34,7 +36,7 @@ public class Inventory {
 	}
 	
 	// returns a list containing all BaseMaterial objects in itemList
-	private ArrayList<BaseMaterial> getBaseMaterials() {
+	public ArrayList<BaseMaterial> getBaseMaterials() {
 		ArrayList<BaseMaterial> baseMaterialList = new ArrayList<>();
 		
 		for(Item item: itemList) {
@@ -47,7 +49,7 @@ public class Inventory {
 	}
 	
 	//finds Item by Id
-	private Item findById(String id) {
+	public Item findById(String id) {
 		for(Item item: itemList) {
 			if(item.getItemId().equals(id)) {
 				return item;
@@ -57,7 +59,7 @@ public class Inventory {
 	}
 	
 	// creates new BaseMaterial object and adds it to itemList
-	private boolean addNewBaseMaterial(String id, String name, String desc, int qty, ItemSize size, String unit, double cost) {
+	private boolean addBaseMaterial(String id, String name, String desc, int qty, ItemSize size, String unit, double cost) {
 		if(this.findById(id) != null) {
 			System.out.println("ITEM WITH ID " + id + " ALREADY EXISTS.");
 			return false;
@@ -68,13 +70,17 @@ public class Inventory {
 	
 	// creates new Product object and adds it to itemList
 	// validation checking shall be implemented in controllers
-	private boolean addNewProduct(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
+	private boolean addProduct(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
 		if(this.findById(id) != null) {
 			System.out.println("ITEM WITH ID " + id + " ALREADY EXISTS.");
 			return false;
 		}
 		itemList.add(new Product(id, name, desc, qty, size, type, profit, neededMats));
 		return true;
+	}
+	
+	public void addItem(Item item) {
+		itemList.add(item);
 	}
 	
 	//get all products that use BaseMaterial as their MaterialRequirement (search by id)
@@ -127,12 +133,16 @@ public class Inventory {
 			item.addStock(qty);
 			System.out.println(item.getName() + " restocked by " + qty);
 		}
+		else {
+			System.out.println("base material with id " + id + " not found.");
+		}
 	}
 	
 	// restocks Product based on current quantity of its needed materials
 	private boolean restockProduct(String id, int qty) {
 		Item item = findById(id);
 		if(!(item instanceof Product)) {
+			System.out.println("Product with id " + id + " not found.");
 			return false;
 		}
 			
@@ -211,20 +221,40 @@ public class Inventory {
 		return !getLowStockItems().isEmpty();
 	}
 	
-	//deduct stock from products: ADD THIS WHEN ORDER IS MADE
-	public boolean deductStockForOrder() {
+	public boolean deductStockForOrder(Order order) {
+		//check if all entries that have sufficient stock
+		for(OrderEntry entry: order.getOrderEntries()) {
+			Product product = entry.getProduct();
+			if(product.getQuantity() < entry.getQuantity()) {
+				System.out.println("Insufficient Stock: " + product.getName() + " | Needed: " + entry.getQuantity() + " | Available: " + product.getQuantity());
+				return false;
+			}
+		}
+		
+		//deduct
+		for(OrderEntry entry: order.getOrderEntries()) {
+			entry.getProduct().deductStock(entry.getQuantity());
+			if(entry.getProduct().getQuantity() == 0) {
+				entry.getProduct().setAvailability(false);
+			}
+		}
+		
 		return true;
 	}
 	
 	//returns overall total balance
 	public double getTotalBalance() {
-	    return totalBalance;
-		}
+	    return this.totalBalance;
+	}
 
 	//updates overall total balance
 	public void updateBalance(double amountIn, double amountOut) {
 		//dynammic implementation of payment/expenses with or without change
 	    totalBalance += amountIn;
 	    totalBalance -= amountOut;
+	}
+	
+	public void setTotalBalance(double balance) {
+		this.totalBalance = balance;
 	}
 }

@@ -7,7 +7,7 @@ public class MaterialRequirement {
 	private BaseMaterial material;
 	private int requiredQuantity;
 	
-	MaterialRequirement(BaseMaterial mat, int qty){
+	public MaterialRequirement(BaseMaterial mat, int qty){
 		this.material = mat;
 		this.requiredQuantity = qty;
 	}

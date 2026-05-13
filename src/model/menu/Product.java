@@ -37,7 +37,7 @@ public class Product extends Item {
 		return super.getUnitCost() * (1 + this.profitPercentage / 100);
 	}
 	
-	void updateSellingPrice() {
+	public void updateSellingPrice() {
 		super.setUnitCost(this.computeBaseCost());
 		this.computeSellingPrice();
 		this.isPriceOutdated = false;
@@ -84,5 +84,10 @@ public class Product extends Item {
 	
 	public void setNeededMaterials(ArrayList<MaterialRequirement> mats) {
 	    this.neededMaterials = mats;
+	}
+
+	public void setUnitPrice(double price) {
+		this.unitPrice = price;
+		
 	}
 }

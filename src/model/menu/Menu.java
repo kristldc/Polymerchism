@@ -6,7 +6,7 @@ import java.util.ArrayList;
 public class Menu {
 	private ArrayList<Product> productList;
 	
-	Menu(){
+	public Menu(){
 		this.productList = new ArrayList<>();
 	}
 	
@@ -95,5 +95,9 @@ public class Menu {
 	//SETTER METHODS
 	public void updateItemList(ArrayList<Product> itemList) {
 		this.productList = itemList;
+	}
+	
+	public void loadProduct(Product product) {
+		this.productList.add(product);
 	}
 }

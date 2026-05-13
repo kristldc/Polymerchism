@@ -40,7 +40,7 @@ public abstract class Item {
 	}
 	
 	//deduct item quantity if has sufficient quantity, prints out message otherwise
-	void deductStock(int qty) {
+	public void deductStock(int qty) {
 		if(qty > this.quantity) {
 			System.out.println("CANT DEDUCT STOCK. INPUTTED QTY MORE THAT QTY OF ITEM");
 			return;
@@ -68,6 +68,14 @@ public abstract class Item {
 	
 	public int getQuantity() {
 		return this.quantity; 
+	}
+	
+	public String getDescription() {
+		return this.description; 
+	}
+	
+	public ItemSize getSize() {
+		return this.size;
 	}
 	
 	//SETTER METHODS
