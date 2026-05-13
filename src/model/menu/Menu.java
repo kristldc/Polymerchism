@@ -1,103 +1,126 @@
 package model.menu;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
-
+/**
+ * Manages the list of all products offered by Polymerchism.
+ * Only accessible by the Manager for editing; Cashiers see products
+ * as a read-only display in their dashboard.
+ *
+ * Handles automatic selling price recomputation when ingredient costs change.
+ */
 public class Menu {
-	private ArrayList<Product> productList;
-	
-	public Menu(){
-		this.productList = new ArrayList<>();
-	}
-	
-	public boolean addMenuItem(Product product) {
-		for(Product p: productList) {
-			if(p.getItemId().equals(product.getItemId())) {
-				System.out.println("PRODUCT ALREADY IN MENU.");
-				return false;
-			}
-		}
-		productList.add(product);
-		return true;
-	}
-	
-	public boolean removeMenuItem(String productId) {
-		for(Product p: productList) {
-			if(p.getItemId().equals(productId)) {
-				productList.remove(p);
-				return true;
-			}
-		}
-		return false;
-	}
-	
-	public boolean editMenuItem(String id, String name, String desc, double profit, ArrayList<MaterialRequirement> mats) {
-		for(Product p: this.productList) {
-			if(p.getItemId().equals(id)) {
-				p.setName(name);
-				p.setDescription(desc);
-				p.setProfitPercentage(profit);
-				p.setNeededMaterials(mats);
-				
-				p.updateSellingPrice();
-				
-				return true;
-			}
-		}
-		
-		System.out.println("PRODUCT NOT FOUND IN MENU.");
-		return false;
-	}
-	
-	public void computePrice(String id) {
-		for(Product product: productList) {
-			if(product.getItemId().equals(id)) {
-				product.updateSellingPrice();
-				System.out.println(product.getName() + " PRICE UPDATED TO " + product.getUnitPrice());
-				return;
-			}
-		}
-	}
-	
-	public void computePriceOfAllProducts() {
-		for(Product product: productList) {
-			product.updateSellingPrice();
-		}
-		System.out.println("ALL PRODUCT PRICES RECOMPUTED.");
-	}
-	
-	public boolean changeProfitPercentage(String id, double profit) {
-		for(Product product: productList) {
-			if(product.getItemId().equals(id)) {
-				product.setProfitPercentage(profit);
-				product.updateSellingPrice();
-				System.out.println(product.getName() + " PROFIT SET TO " + profit + ", PRICE IS NOW " + product.getUnitPrice());
-				return true;
-			}
-		}
-		return false;
-	}
-	//GETTER METHODS
-	private ArrayList<Product> getAllProducts() {
-		return new ArrayList<>(this.productList);
-	}
-	
-	public ArrayList<Product> getAvailableProducts() {
-		ArrayList<Product> available = new ArrayList<>();
-		for(Product product: this.productList) {
-			if(product.getAvailability()) {
-				available.add(product);
-			}
-		}
-		return available;
-	}
-	
-	//SETTER METHODS
-	public void updateItemList(ArrayList<Product> itemList) {
-		this.productList = itemList;
-	}
-	
-	public void loadProduct(Product product) {
-		this.productList.add(product);
-	}
+
+    /** Complete list of all menu products (available and unavailable) */
+    private ArrayList<Product> products;
+
+    /**
+     * Constructs an empty Menu.
+     */
+    public Menu() {
+        this.products = new ArrayList<>();
+    }
+
+    /**
+     * Returns all products in the menu regardless of availability.
+     *
+     * @return Full product list
+     */
+    public ArrayList<Product> getAllProducts() {
+        return products;
+    }
+
+    /**
+     * Returns only products that are currently marked as available for sale.
+     *
+     * @return List of available products
+     */
+    public List<Product> getAvailableProducts() {
+        return products.stream()
+                .filter(Product::isAvailable)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns products filtered by product type.
+     *
+     * @param type ProductType to filter by (SHIRT, TOTE_BAG, PIN)
+     * @return List of matching products
+     */
+    public List<Product> getProductsByType(ProductType type) {
+        return products.stream()
+                .filter(p -> p.getProductType() == type)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Finds a product by its unique ID.
+     *
+     * @param productId The ID to search for
+     * @return Matching Product or null
+     */
+    public Product findById(String productId) {
+        return products.stream()
+                .filter(p -> p.getItemId().equals(productId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Adds a new product to the menu.
+     *
+     * @param product Product to add
+     */
+    public void addMenuItem(Product product) {
+        products.add(product);
+    }
+
+    /**
+     * Removes a product from the menu by its ID.
+     *
+     * @param productId ID of the product to remove
+     * @return true if product was found and removed
+     */
+    public boolean removeMenuItem(String productId) {
+        return products.removeIf(p -> p.getItemId().equals(productId));
+    }
+
+    /**
+     * Replaces an existing product in the menu with updated data.
+     *
+     * @param updatedProduct Product with updated fields (must have matching itemId)
+     * @return true if found and replaced, false otherwise
+     */
+    public boolean editMenuItem(Product updatedProduct) {
+        for (int i = 0; i < products.size(); i++) {
+            if (products.get(i).getItemId().equals(updatedProduct.getItemId())) {
+                products.set(i, updatedProduct);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Recomputes selling prices for all products based on current ingredient costs.
+     * This is called when a base material's unit cost is updated by the Manager.
+     * Products are not modified here (computeSellingPrice() is dynamic),
+     * but this method can be used to trigger UI refresh.
+     *
+     * @return List of all products with their current computed selling prices
+     */
+    public List<Product> computePriceOfAllProducts() {
+        return new ArrayList<>(products);
+    }
+
+    /**
+     * Returns the total number of products in the menu.
+     *
+     * @return Product count
+     */
+    public int getProductCount() {
+        return products.size();
+    }
 }

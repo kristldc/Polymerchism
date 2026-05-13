@@ -1,5 +1,5 @@
-module Polymerchism {
+module try4 {
 	requires javafx.controls;
 	
-	opens application to javafx.graphics, javafx.fxml;
+	opens main to javafx.graphics, javafx.fxml;
 }
