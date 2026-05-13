@@ -66,7 +66,7 @@ public abstract class Item {
 		return this.unitCost;
 	}
 	
-	protected int getQuantity() {
+	public int getQuantity() {
 		return this.quantity; 
 	}
 	
