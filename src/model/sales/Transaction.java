@@ -59,4 +59,13 @@ public class Transaction {
     public double getRunningTotal() { 
       return this.runningTotal; 
     }
+    
+    //SETTER METHODS
+    public void setDate(LocalDateTime date) {
+    	this.date = date;
+    }
+    
+    public static void setCounter(int val) {
+    	counter = val;
+    }
 }
