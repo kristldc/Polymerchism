@@ -4,8 +4,8 @@ import model.inventory.Inventory;
 
 import java.util.ArrayList;
 
-import model.inventory.BaseMaterial;
 import model.sales.Transaction;
+import model.sales.TransactionType;
 import model.sales.Order;
 
 public class Cashier extends User{
@@ -13,16 +13,27 @@ public class Cashier extends User{
   public Cashier(String username, String password){
     super(username, password, UserRole.CASHIER);
   }
-
-  //some methods
-  public void createOrder(Order order){} //mainly for the dashboard display later
-
-  //returns change based on order total
-  private double computeChange(double amountIn){
-    return amountIn - Order.getOrderTotal();
+  
+  public void processSale(ArrayList<Transaction> transactions, Inventory inventory, Order order, double amountTendered) {
+	  double total = order.getOrderTotal();
+	  double change = amountTendered - total;
+	  
+	  if(change < 0) {
+		  System.out.println("INSUFFICIENT PAYMENT.");
+		  return;
+	  }
+	  
+	  order.setAmountTendered(amountTendered);
+	  order.setChangeGiven(change);
+	  
+	  inventory.updateBalance(total, 0);
+	  
+	  Transaction t = new Transaction(TransactionType.SALE, UserRole.CASHIER, this.getUsername(), total, change, inventory.getTotalBalance());
+	  transactions.add(t);
+	  System.out.println("Sale processes. Total: " + total + " | Tenderd: " + amountTendered + " | Change: " + change);
   }
 
-  public void viewInventory(){}
+//  public void viewInventory(){}
 
   @Override
   public void accessDashboard() {
@@ -39,5 +50,6 @@ public class Cashier extends User{
 //	  Transaction t = new Transaction(TransactionType.SALE, UserRole.CASHIER, this.getUsername(), amount, amountOut, inventory.getTotalBalance());
 //
 //	  transactions.add(t);
+	  //processOrder dpat
   }
 }

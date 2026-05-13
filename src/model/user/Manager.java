@@ -1,11 +1,7 @@
 package model.user;
 
 import model.inventory.Inventory;
-import model.inventory.Item;
-
 import java.util.ArrayList;
-
-import model.inventory.BaseMaterial;
 import model.sales.Transaction;
 import model.sales.TransactionType;
 
@@ -15,13 +11,13 @@ public class Manager extends User{
     super(username, password, UserRole.MANAGER);
   }
 
-  //some methods that applies to both retail item and base item (but mostly applies to retail items)
-  public void addItem(Item item){}
-  public void updateItem(Item item){}
-  public void deleteItem(Item item){}
-
-  public void viewReports(){}
-  public void manageInventory(){}
+//  //some methods that applies to both retail item and base item (but mostly applies to retail items)
+//  public void addItem(Item item){}
+//  public void updateItem(Item item){}
+//  public void deleteItem(Item item){}
+//
+//  public void viewReports(){}
+//  public void manageInventory(){}
 
   @Override
   public void accessDashboard() {
