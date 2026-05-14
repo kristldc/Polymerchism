@@ -12,33 +12,23 @@ import java.util.List;
  * Note: Product class is in model.menu but referenced here via Item base class.
  */
 public class Inventory {
-
-    /** Master list of all inventory items (both base materials and retail products) */
-    private ArrayList<Item> allItems;
+    private ArrayList<Item> allItems; //list containing all inventory items (both base materials and products)
 
     /**
-     * Constructs an empty Inventory.
+     * CONSTRUCTOR
      */
     public Inventory() {
         this.allItems = new ArrayList<>();
     }
 
-    /**
-     * Returns all items in inventory (base materials + retail products).
-     *
-     * @return Full list of items
-     */
+    //returns list of all items in inventory
     public ArrayList<Item> getAllItems() {
         return allItems;
     }
 
-    /**
-     * Returns only BaseMaterial items from the inventory.
-     *
-     * @return List of BaseMaterial items
-     */
-    public List<BaseMaterial> getBaseMaterials() {
-    	ArrayList<BaseMaterial> baseMaterialList = new ArrayList<>();
+    //returns list of all base materials in inventory
+    public ArrayList<BaseMaterial> getBaseMaterials() {
+    		ArrayList<BaseMaterial> baseMaterialList = new ArrayList<>();
 
 		for(Item item: allItems) {
 			if(item instanceof BaseMaterial) {
@@ -49,31 +39,22 @@ public class Inventory {
 		return baseMaterialList;
     }
 
-    /**
-     * Returns all items that are currently low stock (below threshold).
-     *
-     * @return List of low-stock items
-     */
-    public List<Item> getLowStockItems() {
-    	ArrayList<Item> lowStock = new ArrayList<>();
-		
-    	for(Item item: this.allItems) {
-			if(item.isLowStock()) {
-				lowStock.add(item);
+    //returns list of all low stock items
+    public ArrayList<Item> getLowStockItems() {
+	    	ArrayList<Item> lowStock = new ArrayList<>();
+			
+	    	for(Item item: this.allItems) {
+				if(item.isLowStock()) {
+					lowStock.add(item);
+				}
 			}
-		}
-		
-    	return lowStock;
+			
+	    	return lowStock;
     }
 
-    /**
-     * Finds an item by its unique ID.
-     *
-     * @param itemId The ID to search for
-     * @return The matching Item, or null if not found
-     */
+    //finds item by its ID, returns matching item or null if not found
     public Item findById(String itemId) {
-    	for(Item item: allItems) {
+    		for(Item item: allItems) {
 			if(item.getItemId().equals(itemId)) {
 				return item;
 			}
@@ -82,31 +63,23 @@ public class Inventory {
 		return null;
     }
 
-    /**
-     * Finds items whose name contains the given search string (case-insensitive).
-     *
-     * @param name Partial or full name to search
-     * @return List of matching items
-     */
-    public List<Item> findByName(String name) {
+    //finds items with name containing the given search string (case-insensitive),
+    //returns list of matching items
+    public ArrayList<Item> findByName(String name) {
         String lower = name.toLowerCase();
         ArrayList<Item> filteredList = new ArrayList<>();
         
         for(Item item: allItems) {
-        	if(item.getName().toLowerCase().contains(lower)) {
-        		filteredList.add(item);
-        	}
+	        	if(item.getName().toLowerCase().contains(lower)) {
+	        		filteredList.add(item);
+	        	}
         }
         
         return filteredList;
     }
 
-    /**
-     * Finds items matching a specific category (case-insensitive).
-     *
-     * @param category Category string to match
-     * @return List of matching items
-     */
+    //finds items with specific category (case-insensitive),
+    //returns list of matching items
     public List<Item> findByCategory(String category) {
         String lower = category.toLowerCase();
         ArrayList<Item> filteredItems = new ArrayList<>();
@@ -120,42 +93,29 @@ public class Inventory {
         return filteredItems;
     }
 
-    /**
-     * Adds a new item to the inventory.
-     *
-     * @param item Item to add
-     */
+    //adds new item to inventory
     public void addItem(Item item) {
         allItems.add(item);
     }
 
-    /**
-     * Removes an item from the inventory by its ID.
-     *
-     * @param itemId The ID of the item to remove
-     * @return true if the item was found and removed, false otherwise
-     */
+    //removes item from inventory by ID, returns true if item was found and removed, false otherwise
     public boolean removeItem(String itemId) {
         Iterator<Item> iterator = allItems.iterator();
         
         while(iterator.hasNext()) {
-        	Item item = iterator.next();
-        	if(item.getItemId().equals(itemId)) {
-        		iterator.remove();
-        		return true;
-        	}
+	        	Item item = iterator.next();
+	        	
+	        	if(item.getItemId().equals(itemId)) {
+	        		iterator.remove();
+	        		return true;
+	        	}
         }
         
         return false;
     }
 
-    /**
-     * Updates an existing item in inventory.
-     * Replaces the item with a matching ID with the new item.
-     *
-     * @param updatedItem Item with updated data (must have matching itemId)
-     * @return true if item was found and updated, false otherwise
-     */
+    //updates existing item in inventory, replaces item with matching ID with new item
+    //returns true if item was found and updated, false otherwise
     public boolean updateItem(Item updatedItem) {
         for (int i = 0; i < allItems.size(); i++) {
             if (allItems.get(i).getItemId().equals(updatedItem.getItemId())) {
@@ -163,38 +123,38 @@ public class Inventory {
                 return true;
             }
         }
+        
         return false;
     }
 
-    /**
-     * Deducts stock from multiple items at once (used when processing an order).
-     * If any item has insufficient stock, throws an exception before deducting anything.
-     *
-     * @param requirements List of material requirements to fulfill
-     * @throws IllegalArgumentException if any material has insufficient stock
-     */
+    //deducts stock from multiple items given list of material requirements (used when processing order)
+    //if any item has insufficient stock, exception thrown before deducting 
     public void deductStockForOrder(List<MaterialRequirement> requirements) {
-        // Validate all first before deducting
+    	ArrayList<String> missingItems = new ArrayList<>();
+    	
+        //check for items with insufficient stock
         for (MaterialRequirement req : requirements) {
             BaseMaterial mat = req.getBaseMaterial();
             if (mat.getStockQuantity() < req.getRequiredQuantity()) {
-                throw new IllegalArgumentException(
-                        "Insufficient stock for: " + mat.getName()
-                                + ". Available: " + mat.getStockQuantity()
-                                + ", Required: " + req.getRequiredQuantity());
+                missingItems.add(String.format("%s (Need: %d, Have: %d)", 
+                	mat.getName(), req.getRequiredQuantity(), mat.getStockQuantity()));
             }
         }
-        // Deduct all
+        
+        //if there are items with insufficient stock, throw exception
+        if(!missingItems.isEmpty()) {
+        	throw new IllegalArgumentException(
+        		"Insufficient stock for following items: " + String.join(", ", missingItems)
+            );
+        }
+        
+        //deduct all (runs only if no insufficient stock
         for (MaterialRequirement req : requirements) {
             req.getBaseMaterial().deductStock(req.getRequiredQuantity());
         }
     }
 
-    /**
-     * Returns the total number of items in inventory.
-     *
-     * @return Item count
-     */
+    //returns total number of items in inventory
     public int getItemCount() {
         return allItems.size();
     }

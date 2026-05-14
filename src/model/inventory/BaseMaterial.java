@@ -2,27 +2,22 @@ package model.inventory;
 
 /**
  * Represents a raw/base material used to produce retail products.
- * Examples: Plain Shirt (₱100), Button Pin (₱8), Tote Bag (₱71),
- * Screen Printing cost (₱100), Glossy Pin Printing (₱5), Tote Bag Printing (₱100).
  *
  * Manager manually restocks base materials.
- * Manager manually converts base materials into sellable (retail) products.
+ * Manager manually converts base materials into sellable products.
  */
 public class BaseMaterial extends Item {
-
-    /** Unit label for display (e.g., "piece", "print job") */
-    private String unit;
+    private String unit; // e.g. "piece", "print job"
 
     /**
-     * Constructs a BaseMaterial item.
-     *
-     * @param itemId          Unique identifier
-     * @param name            Display name (e.g., "Plain Shirt")
-     * @param category        Category (e.g., "Fabric", "Printing")
-     * @param itemDescription Short description
-     * @param unitCost        Cost per unit in Philippine Pesos
-     * @param stockQuantity   Current stock quantity
-     * @param unit            Unit label ("piece", "print job", etc.)
+     * CONSTRUCTOR
+     * itemId - Unique identifier
+     * name - Display name
+     * category - Category (e.g. "Shirt", "Pin", "Tote Bag")
+     * itemDescription - Short description
+     * unitCost - Cost per unit in Pesos
+     * stockQuantity - Current stock quantity
+     * unit - Unit label (e.g. "piece", "print job")
      */
     public BaseMaterial(String itemId, String name, String category, String itemDescription,
                         double unitCost, int stockQuantity, String unit) {
@@ -30,7 +25,10 @@ public class BaseMaterial extends Item {
         this.unit = unit;
     }
 
+    //GETTER METHODS
     public String getUnit() { return unit; }
+    
+    //SETTER METHODS
     public void setUnit(String unit) { this.unit = unit; }
 
     @Override
