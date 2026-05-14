@@ -132,18 +132,6 @@ public class Menu {
     }
 
     /**
-     * Recomputes selling prices for all products based on current ingredient costs.
-     * This is called when a base material's unit cost is updated by the Manager.
-     * Products are not modified here (computeSellingPrice() is dynamic),
-     * but this method can be used to trigger UI refresh.
-     *
-     * @return List of all products with their current computed selling prices
-     */
-    public List<Product> computePriceOfAllProducts() {
-        return new ArrayList<>(products);
-    }
-
-    /**
      * Returns the total number of products in the menu.
      *
      * @return Product count

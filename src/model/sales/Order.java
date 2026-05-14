@@ -4,7 +4,7 @@ import model.user.Cashier;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Iterator;
 
 /**
  * Represents a customer order processed by a Cashier.
@@ -27,7 +27,7 @@ public class Order {
     private String orderId;
     private LocalDateTime timestamp;
     private Cashier cashier;
-    private List<OrderEntry> orderEntries;
+    private ArrayList<OrderEntry> orderEntries;
     private double amountTendered;
     private double changeGiven;
 
@@ -53,9 +53,13 @@ public class Order {
      * @return Sum of all OrderEntry subtotals
      */
     public double getSubtotal() {
-        return orderEntries.stream()
-                .mapToDouble(OrderEntry::getSubtotal)
-                .sum();
+    	double sum = 0;
+    	
+    	for(OrderEntry orderEntry: orderEntries) {
+    		sum += orderEntry.getSubtotal();
+    	}
+    	
+    	return sum;
     }
 
     /**
@@ -119,7 +123,14 @@ public class Order {
      * @param productId ID of the product to remove from the order
      */
     public void removeEntry(String productId) {
-        orderEntries.removeIf(e -> e.getProduct().getItemId().equals(productId));
+        Iterator<OrderEntry> iterator = orderEntries.iterator();
+        
+        while(iterator.hasNext()) {
+        	OrderEntry entry = iterator.next();
+        	if(entry.getProduct().getItemId().equals(productId)) {
+        		iterator.remove();
+        	}
+        }
     }
 
     /**
@@ -136,7 +147,7 @@ public class Order {
     public String getOrderId() { return orderId; }
     public LocalDateTime getTimestamp() { return timestamp; }
     public Cashier getCashier() { return cashier; }
-    public List<OrderEntry> getOrderEntries() { return orderEntries; }
+    public ArrayList<OrderEntry> getOrderEntries() { return orderEntries; }
     public double getAmountTendered() { return amountTendered; }
     public double getChangeGiven() { return changeGiven; }
     public static double getTaxRate() { return TAX_RATE; }
