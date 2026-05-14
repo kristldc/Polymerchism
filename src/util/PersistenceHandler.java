@@ -397,16 +397,7 @@ public class PersistenceHandler {
                 }
 
                 Order order = new Order(orderId, ts, cashier);
-                // Tendered and change are restored after entries are loaded
-                // (we store tendered; change = tendered − total, computed from entries)
-                order.getOrderEntries(); // ensure list is initialised
-                // Store tendered temporarily via a simple trick:
-                // We'll call setAmountTendered after entries are added.
-                // For now tag it with the raw value via a temp field approach.
                 orderMap.put(orderId, order);
-                // Keep tendered for later
-                order.getOrderEntries(); // no-op; just ensuring object exists
-                // Store tendered in a side map
                 tenderMap.put(orderId, tendered);
             } catch (Exception e) {
                 System.err.println("[PersistenceHandler] Skipping bad order row: "

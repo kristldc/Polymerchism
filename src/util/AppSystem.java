@@ -58,6 +58,7 @@ public class AppSystem {
     private final AtomicInteger orderCounter       = new AtomicInteger(0);
     private final AtomicInteger transactionCounter = new AtomicInteger(0);
     private final AtomicInteger userCounter        = new AtomicInteger(0);
+    private final AtomicInteger productCounter     = new AtomicInteger(0);
 
     // ── Core state ────────────────────────────────────────────────────────────
     private User currentUser;
@@ -124,6 +125,19 @@ public class AppSystem {
                 if (n > transactionCounter.get()) transactionCounter.set(n);
             } catch (NumberFormatException ignored) {}
         }
+        for (model.inventory.Item item : inventory.getAllItems()) {
+            if (item instanceof model.menu.Product) {
+                try {
+                    int n = Integer.parseInt(item.getItemId().replace("PRD-", ""));
+                    if (n > productCounter.get()) productCounter.set(n);
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+    }
+
+    /** Generates next sequential product ID: PRD-016, PRD-017, … */
+    public String nextProductId() {
+        return String.format("PRD-%03d", productCounter.incrementAndGet());
     }
 
     /** Generates next sequential order ID: ORD-001, ORD-002, … */
@@ -272,7 +286,7 @@ public class AppSystem {
             if (req.getBaseMaterial().getStockQuantity() < needed) {
                 throw new IllegalArgumentException(
                         "Not enough " + req.getBaseMaterial().getName()
-                        + ". Need"  + needed
+                        + ". Need " + needed
                         + ", have " + req.getBaseMaterial().getStockQuantity() + ".");
             }
         }
@@ -356,9 +370,6 @@ public class AppSystem {
 
     /** Called by PersistenceHandler to restore the running balance after loading. */
     public void setCurrentCashBalance(double balance) { this.currentCashBalance = balance; }
-
-    /** Exposes password for PersistenceHandler serialisation. */
-    public String getUserPassword(User u) { return u.getPassword(); }
 
     // ── Statistics ────────────────────────────────────────────────────────────
 

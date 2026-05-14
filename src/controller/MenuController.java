@@ -10,7 +10,6 @@ import view.MenuView;
 import view.SidebarView;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Controller for Menu Management (Manager-only).
@@ -59,7 +58,7 @@ public class MenuController {
     private void handleAdd() {
         MenuView.MenuFormResult r = MenuView.showProductDialog(null);
         if (r==null) return;
-        String id = "PRD-"+UUID.randomUUID().toString().substring(0,6).toUpperCase();
+        String id = system.nextProductId();
         Product p = new Product(id, r.name,
                 r.productType.name().replace("_"," "), r.theme+" themed "+r.productType.name().toLowerCase(),
                 r.stockQuantity, r.theme, r.productType, r.size,

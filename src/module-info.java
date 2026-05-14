@@ -1,5 +1,9 @@
 module try4 {
-	requires javafx.controls;
-	
-	opens main to javafx.graphics, javafx.fxml;
+    requires javafx.controls;
+    requires javafx.graphics;
+
+    // You MUST open the package where your Main class sits
+    opens main to javafx.graphics, javafx.fxml; 
+
+    exports main;
 }
