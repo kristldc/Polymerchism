@@ -1,8 +1,8 @@
 # FORMAT: itemId|BASE|name|category|description|unitCost|stockQuantity|unit
-MAT-S01|BASE|Plain White Shirt (S)|Shirt|Plain small white t-shirt|100.00|500|piece
-MAT-S02|BASE|Plain White Shirt (M)|Shirt|Plain medium white t-shirt|100.00|19|piece
-MAT-S03|BASE|Plain White Shirt (L)|Shirt|Plain large white t-shirt|100.00|9|piece
-MAT-S04|BASE|Plain Black Shirt (S)|Shirt|Plain small black t-shirt|100.00|20|piece
+MAT-S01|BASE|Plain White Shirt (S)|Shirt|Plain small white t-shirt|100.00|20|piece
+MAT-S02|BASE|Plain White Shirt (M)|Shirt|Plain medium white t-shirt|100.00|20|piece
+MAT-S03|BASE|Plain White Shirt (L)|Shirt|Plain large white t-shirt|100.00|20|piece
+MAT-S04|BASE|Plain Black Shirt (S)|Shirt|Plain small black t-shirt|100.00|170|piece
 MAT-S05|BASE|Plain Black Shirt (M)|Shirt|Plain medium black t-shirt|100.00|20|piece
 MAT-S06|BASE|Plain Black Shirt (L)|Shirt|Plain large black t-shirt|100.00|20|piece
 MAT-S07|BASE|Plain Orange Shirt (S)|Shirt|Plain small orange t-shirt|100.00|20|piece
