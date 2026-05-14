@@ -69,6 +69,7 @@ public class CashierDashboardController {
         List<SidebarView.NavItem> navItems = SidebarView.cashierNavItems(
                 this::onSellMerch,
                 this::goToInventory,
+                this::goToCashFlow,
                 this::onLogout);
 
         SceneManager.getInstance().setTitle("Polymerchism – Cashier Dashboard");
@@ -182,6 +183,15 @@ public class CashierDashboardController {
     /** Navigate to the read-only inventory view. */
     private void goToInventory() {
         new InventoryController(system, loginController, this::show).show();
+    }
+
+    /**
+     * Navigate to the Cash Flow screen.
+     * The cashier view of Cash Flow shows only SALE transactions
+     * (filtered in {@link CashFlowController}), not restocks or manual entries.
+     */
+    private void goToCashFlow() {
+        new CashFlowController(system, loginController, this::show).show();
     }
 
     /** Reset filter and return to the full product grid. */
