@@ -5,6 +5,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.control.ScrollPane;
 
 import java.util.List;
 
@@ -17,40 +18,49 @@ import java.util.List;
  * │        │  Header (Manager Dashboard / Hello, name!)   │
  * │Sidebar ├──────────────────────────────────────────────┤
  * │        │  Stats row: Sales Today | Balance | Txns     │
- * │        ├───────────────────────┬──────────────────────┤
- * │        │  Left panel:          │  Right panel:        │
- * │        │  • Quick Access VBox  │  Inventory Alerts    │
- * │        │  • Top Performers     │                      │
- * └────────┴───────────────────────┴──────────────────────┘
+ * │        ├────────────────────────┬─────────────────────┤
+ * │        │  Left panel:           │  Right panel:       │
+ * │        │  • Quick Actions VBox  │  Inventory Alerts   │
+ * │        │  • Top Performers      │                     │
+ * └────────┴────────────────────────┴─────────────────────┘
  * </pre>
  *
- * <p>Quick Access buttons are laid out in a {@link VBox} inside the left panel
- * so they fill the available vertical space.  Top Performer cards sit below them,
- * also stretching to fill remaining space — no dead white space.</p>
+ * <h3>Quick Actions (replaces Quick Access)</h3>
+ * Buttons go directly to the most-used <em>action</em> inside each module,
+ * not to the module landing page (those are already in the sidebar):
+ * <ul>
+ *   <li><b>Restock Base Materials</b> → shows inline material-picker + quantity dialog</li>
+ *   <li><b>Add Product</b>            → shows inline Add Product dialog</li>
+ *   <li><b>Convert Materials</b>      → opens Convert screen (too complex inline)</li>
+ *   <li><b>Record Cash Entry</b>      → opens Cash Flow screen</li>
+ *   <li><b>Add Cashier</b>            → shows inline Add Cashier dialog</li>
+ * </ul>
  *
- * <p>The <b>Total Transactions</b> stat card counts ALL transaction records
- * (sales + restocks + conversions + manual entries), not just sales.</p>
+ * <h3>Total Transactions stat</h3>
+ * Counts ALL transaction types (sales + restocks + conversions + manual),
+ * giving a true picture of operational activity.
  */
 public class ManagerDashboardView {
 
     /**
      * Builds the Manager Dashboard scene.
      *
-     * @param managerName       Display name of the logged-in manager
-     * @param totalSalesToday   Sum of all SALE amounts today
-     * @param currentBalance    Current running cash balance
-     * @param totalTransactions Count of ALL transaction records (all types)
-     * @param lowStockMaterials Names of base materials below the low-stock threshold
-     * @param lowStockProducts  Names of retail products below the low-stock threshold
-     * @param topProduct        Name of the best-selling product (or "No sales yet")
-     * @param topCashier        Display name of the most-active cashier
-     * @param onInventory       Routes to the Inventory screen
-     * @param onMenu            Routes to the Menu Management screen
-     * @param onCashFlow        Routes to the Cash Flow screen
-     * @param onUsers           Routes to the Users screen
-     * @param onConvert         Routes to Convert Materials screen
-     * @param navItems          Sidebar navigation items
-     * @param onLogout          Logout action
+     * @param managerName        Display name for the greeting
+     * @param totalSalesToday    Sum of SALE amounts for today
+     * @param currentBalance     Running cash balance
+     * @param totalTransactions  Count of ALL transaction records
+     * @param lowStockMaterials  Base material names below low-stock threshold
+     * @param lowStockProducts   Retail product names below low-stock threshold
+     * @param topProduct         Name of best-selling product (or "No sales yet")
+     * @param topCashier         Display name of most-active cashier
+     * @param onRestockMaterials Goes to Inventory → Base Material tab (Restock shortcut)
+     * @param onAddProduct       Goes to Menu Management (Add Product shortcut)
+     * @param onConvert          Goes to Convert Materials screen
+     * @param onRecordCash       Goes to Cash Flow (Record Entry shortcut)
+     * @param onAddCashier       Goes to Users screen (Add Cashier shortcut)
+     * @param onInventory        Goes to full Inventory screen (for alert panel button)
+     * @param navItems           Sidebar navigation items
+     * @param onLogout           Logout action
      * @return Fully built Scene
      */
     public static Scene build(
@@ -62,11 +72,12 @@ public class ManagerDashboardView {
             List<String> lowStockProducts,
             String topProduct,
             String topCashier,
-            Runnable onInventory,
-            Runnable onMenu,
-            Runnable onCashFlow,
-            Runnable onUsers,
+            Runnable onRestockMaterials,
+            Runnable onAddProduct,
             Runnable onConvert,
+            Runnable onRecordCash,
+            Runnable onAddCashier,
+            Runnable onInventory,
             List<SidebarView.NavItem> navItems,
             Runnable onLogout
     ) {
@@ -82,17 +93,17 @@ public class ManagerDashboardView {
 
         VBox body = new VBox(16);
         body.setPadding(new Insets(20));
-        VBox.setVgrow(body, Priority.ALWAYS);
+        // Do NOT set VGrow on body — let the ScrollPane control vertical growth.
 
         HBox statsRow = buildStatsRow(totalSalesToday, currentBalance, totalTransactions);
 
         HBox bottomRow = new HBox(16);
-        VBox.setVgrow(bottomRow, Priority.ALWAYS);
+        // Give the bottom row a sensible minimum height so cards are usable
+        bottomRow.setMinHeight(420);
 
-        // Left panel: Quick Access + Top Performers stacked in a VBox
-        VBox leftPanel = buildLeftPanel(
+        VBox leftPanel  = buildLeftPanel(
                 topProduct, topCashier,
-                onInventory, onMenu, onCashFlow, onUsers, onConvert);
+                onRestockMaterials, onAddProduct, onConvert, onRecordCash, onAddCashier);
         VBox alertPanel = buildAlertPanel(lowStockMaterials, lowStockProducts, onInventory);
 
         HBox.setHgrow(leftPanel,  Priority.ALWAYS);
@@ -100,7 +111,18 @@ public class ManagerDashboardView {
         bottomRow.getChildren().addAll(leftPanel, alertPanel);
 
         body.getChildren().addAll(statsRow, bottomRow);
-        mainContent.getChildren().addAll(header, body);
+
+        // Wrap body in a ScrollPane so all content is reachable regardless of
+        // window size or the number of low-stock alerts displayed.
+        ScrollPane scroll = new ScrollPane(body);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(false);           // allow vertical scroll
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setStyle("-fx-background-color:transparent;-fx-border-color:transparent;");
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+
+        mainContent.getChildren().addAll(header, scroll);
         root.getChildren().addAll(sidebar, mainContent);
 
         Scene scene = new Scene(root, LoginView.WINDOW_WIDTH, LoginView.WINDOW_HEIGHT);
@@ -151,41 +173,56 @@ public class ManagerDashboardView {
         return card;
     }
 
-    // ── Left panel: Quick Access + Top Performers ─────────────────────────────
+    // ── Left panel: Quick Actions + Top Performers ────────────────────────────
 
     /**
-     * Builds the left panel containing Quick Access buttons (full-width VBox)
-     * and Top Performer cards below them.  Both sections grow to fill the
-     * available vertical space so there is no dead white area.
+     * Builds the left panel.
+     *
+     * <p><b>Quick Actions</b> section uses direct-action shortcuts that do not
+     * duplicate the sidebar navigation.  Each button goes straight to an action
+     * inside its module rather than to the module's landing page:</p>
+     * <ul>
+     *   <li>📥 Restock Base Materials → opens Inventory (base material tab)</li>
+     *   <li>➕ Add Product            → opens Menu Management</li>
+     *   <li>🔄 Convert Materials      → opens Convert screen</li>
+     *   <li>💸 Record Cash Entry      → opens Cash Flow</li>
+     *   <li>👤 Add Cashier            → opens Users screen</li>
+     * </ul>
+     *
+     * <p><b>Top Performers</b> section shows the best-selling product and the
+     * top cashier based on in-memory order history.</p>
      */
     private static VBox buildLeftPanel(
-            String topProduct, String topCashier,
-            Runnable onInventory, Runnable onMenu, Runnable onCashFlow,
-            Runnable onUsers, Runnable onConvert) {
+            String topProduct,
+            String topCashier,
+            Runnable onRestockMaterials,
+            Runnable onAddProduct,
+            Runnable onConvert,
+            Runnable onRecordCash,
+            Runnable onAddCashier) {
 
         VBox panel = new VBox(16);
         panel.setStyle(Styles.CARD_PANEL);
         VBox.setVgrow(panel, Priority.ALWAYS);
 
-        // ── Quick Access section ──────────────────────────────────────────────
-        Label qaTitle = new Label("⚡  Quick Access");
+        // ── Quick Actions ─────────────────────────────────────────────────────
+        Label qaTitle = new Label("⚡  Quick Actions");
         qaTitle.setStyle(Styles.SECTION_TITLE);
 
-        // Buttons in a VBox so they fill space evenly
-        VBox btnBox = new VBox(10);
+        VBox btnBox = new VBox(8);
         VBox.setVgrow(btnBox, Priority.ALWAYS);
 
-        Button inventoryBtn = qaBtn("📦  Inventory",         onInventory);
-        Button menuBtn      = qaBtn("🍽️  Menu Management",  onMenu);
-        Button cashFlowBtn  = qaBtn("💰  Cash Flow",         onCashFlow);
-        Button usersBtn     = qaBtn("👤  Users",             onUsers);
-        Button convertBtn   = qaBtn("🔄  Convert Materials", onConvert);
+        // Buttons are distinct from sidebar items – they go directly to actions
+        Button restockBtn = qaBtn("📥  Restock Base Materials",  onRestockMaterials, "#5B2182");
+        Button addProdBtn = qaBtn("➕  Add Product",              onAddProduct,       "#1A5276");
+        Button convertBtn = qaBtn("🔄  Convert Materials",        onConvert,          "#1E8449");
+        Button cashBtn    = qaBtn("💸  Record Cash Entry",        onRecordCash,       "#884EA0");
+        Button addCashBtn = qaBtn("👤  Add Cashier",              onAddCashier,       "#117A65");
 
-        for (Button b : new Button[]{inventoryBtn, menuBtn, cashFlowBtn, usersBtn, convertBtn}) {
+        for (Button b : new Button[]{restockBtn, addProdBtn, convertBtn, cashBtn, addCashBtn}) {
             VBox.setVgrow(b, Priority.ALWAYS);
         }
-        btnBox.getChildren().addAll(inventoryBtn, menuBtn, cashFlowBtn, usersBtn, convertBtn);
-
+        btnBox.getChildren().addAll(restockBtn, addProdBtn, convertBtn, cashBtn, addCashBtn);
         panel.getChildren().addAll(qaTitle, btnBox);
 
         // ── Divider ───────────────────────────────────────────────────────────
@@ -193,7 +230,7 @@ public class ManagerDashboardView {
         sep.setStyle("-fx-background-color:#E0D0F0;");
         panel.getChildren().add(sep);
 
-        // ── Top Performers section ────────────────────────────────────────────
+        // ── Top Performers ────────────────────────────────────────────────────
         Label tpTitle = new Label("⭐  Top Performers");
         tpTitle.setStyle(Styles.SECTION_TITLE);
         panel.getChildren().add(tpTitle);
@@ -202,29 +239,58 @@ public class ManagerDashboardView {
         VBox.setVgrow(performerBox, Priority.ALWAYS);
         performerBox.getChildren().addAll(
                 featureCard("🏆  Best Seller",  topProduct, "#7D3C98", "#EDE7F6"),
-                featureCard("👤  Top Cashier",  topCashier, "#1A5276", "#EBF5FB")
-        );
+                featureCard("👤  Top Cashier",  topCashier, "#1A5276", "#EBF5FB"));
         panel.getChildren().add(performerBox);
 
         return panel;
     }
 
     /**
-     * Quick-access button: full width, min 44px tall, primary style.
+     * Builds a full-width action button with a custom background colour.
+     *
+     * @param label   Button text (may include emoji)
+     * @param action  Runnable executed on click
+     * @param bgColor Hex colour for the button background
+     * @return Styled {@link Button}
      */
-    private static Button qaBtn(String label, Runnable action) {
+    private static Button qaBtn(String label, Runnable action, String bgColor) {
         Button b = new Button(label);
         b.setMaxWidth(Double.MAX_VALUE);
         b.setMinHeight(44);
         b.setAlignment(Pos.CENTER_LEFT);
-        b.setStyle(Styles.BUTTON_PRIMARY
-                + "-fx-font-size:13px;-fx-padding:10 18 10 18;");
+        b.setStyle(
+                "-fx-background-color:" + bgColor + ";"
+                + "-fx-text-fill:white;"
+                + "-fx-font-size:13px;-fx-font-weight:bold;"
+                + "-fx-background-radius:8;"
+                + "-fx-padding:10 18 10 18;"
+                + "-fx-cursor:hand;");
+        b.setOnMouseEntered(e -> b.setStyle(
+                "-fx-background-color:derive(" + bgColor + ", -20%);"
+                + "-fx-text-fill:white;"
+                + "-fx-font-size:13px;-fx-font-weight:bold;"
+                + "-fx-background-radius:8;"
+                + "-fx-padding:10 18 10 18;"
+                + "-fx-cursor:hand;"));
+        b.setOnMouseExited(e -> b.setStyle(
+                "-fx-background-color:" + bgColor + ";"
+                + "-fx-text-fill:white;"
+                + "-fx-font-size:13px;-fx-font-weight:bold;"
+                + "-fx-background-radius:8;"
+                + "-fx-padding:10 18 10 18;"
+                + "-fx-cursor:hand;"));
         b.setOnAction(e -> action.run());
         return b;
     }
 
     /**
-     * Builds a single feature card with a coloured header strip and value label.
+     * Builds a small feature card with a coloured header strip and a value label.
+     *
+     * @param heading     Card title shown in the header strip
+     * @param value       Value shown in the card body
+     * @param headerColor Background colour of the header strip
+     * @param bodyColor   Background colour of the card body
+     * @return VBox card
      */
     private static VBox featureCard(String heading, String value,
                                      String headerColor, String bodyColor) {
@@ -255,11 +321,18 @@ public class ManagerDashboardView {
     // ── Inventory Alert panel ─────────────────────────────────────────────────
 
     /**
-     * Right panel listing low-stock base materials and products in colour-coded
-     * sections, or an "all OK" confirmation if nothing is low.
+     * Builds the right-side panel listing low-stock items.
+     * Split into two colour-coded sections: Base Materials (red) and
+     * Retail Products (orange).  Shows an "all OK" message when nothing is low.
+     *
+     * @param lowMaterials Base material names below the low-stock threshold
+     * @param lowProducts  Product names below the low-stock threshold
+     * @param onInventory  Navigates to the Inventory screen
+     * @return Alert panel VBox
      */
     private static VBox buildAlertPanel(
-            List<String> lowMaterials, List<String> lowProducts,
+            List<String> lowMaterials,
+            List<String> lowProducts,
             Runnable onInventory) {
 
         VBox panel = new VBox(8);
@@ -268,15 +341,15 @@ public class ManagerDashboardView {
 
         boolean anyAlert = !lowMaterials.isEmpty() || !lowProducts.isEmpty();
 
-        Label panelTitle = new Label(anyAlert ? "⚠  Inventory Alerts" : "✓  Inventory Status");
-        panelTitle.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:"
+        Label title = new Label(anyAlert ? "⚠  Inventory Alerts" : "✓  Inventory Status");
+        title.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:"
                 + (anyAlert ? "#C0392B" : "#27AE60") + ";");
-        panel.getChildren().add(panelTitle);
+        panel.getChildren().add(title);
 
         if (!anyAlert) {
-            Label okLbl = new Label("All stock levels are sufficient.");
-            okLbl.setStyle("-fx-font-size:12px;-fx-text-fill:#555;");
-            panel.getChildren().add(okLbl);
+            Label ok = new Label("All stock levels are sufficient.");
+            ok.setStyle("-fx-font-size:12px;-fx-text-fill:#555;");
+            panel.getChildren().add(ok);
         } else {
             ScrollPane scroll = new ScrollPane();
             scroll.setFitToWidth(true);
@@ -292,8 +365,8 @@ public class ManagerDashboardView {
             }
             if (!lowProducts.isEmpty()) {
                 Label sec = new Label("Retail Products:");
-                sec.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:#7D3C98;"
-                        + "-fx-padding:6 0 0 0;");
+                sec.setStyle("-fx-font-weight:bold;-fx-font-size:12px;"
+                        + "-fx-text-fill:#7D3C98;-fx-padding:6 0 0 0;");
                 list.getChildren().add(sec);
                 for (String p : lowProducts) list.getChildren().add(alertRow(p, "#E67E22"));
             }
