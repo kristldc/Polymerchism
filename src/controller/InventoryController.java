@@ -106,7 +106,9 @@ public class InventoryController {
                         () -> new MenuController(system, loginController, this::show).show(),
                         () -> new CashFlowController(system, loginController, this::show).show(),
                         () -> new UsersController(system, loginController, this::show).show())
-                : SidebarView.cashierNavItems(onBack, this::show, this::onLogout);
+                : SidebarView.cashierNavItems(onBack, this::show,
+                        () -> new CashFlowController(system, loginController, this::show).show(),
+                        this::onLogout);
 
         SceneManager.getInstance().setTitle("Polymerchism – Inventory");
         SceneManager.getInstance().switchTo(
