@@ -2,6 +2,8 @@ package main;
 
 import controller.LoginController;
 import javafx.application.Application;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import util.AppSystem;
 import util.SceneManager;
@@ -26,10 +28,15 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         primaryStage.setTitle("Polymerchism - Retail Management System");
 
-        // Maximize FIRST — before any scene is attached — so the initial scene
-        // is built at the correct (maximized) dimensions and layout computes correctly.
+        // Pin stage to full usable screen area before showing so the very first
+        // scene is already at the correct dimensions when it is attached.
+        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+        primaryStage.setX(bounds.getMinX());
+        primaryStage.setY(bounds.getMinY());
+        primaryStage.setWidth(bounds.getWidth());
+        primaryStage.setHeight(bounds.getHeight());
         primaryStage.setMaximized(true);
-        primaryStage.show();          // show while maximized so bounds are resolved
+        primaryStage.show();
 
         // Register stage with SceneManager (also sets min size 1200×700)
         SceneManager.getInstance().setStage(primaryStage);

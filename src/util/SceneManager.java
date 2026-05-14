@@ -1,7 +1,9 @@
 package util;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.layout.Region;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 /**
@@ -60,7 +62,7 @@ public class SceneManager {
         }
 
         primaryStage.setScene(newScene);
-        primaryStage.setMaximized(true);   // ensure maximized after every switch
+        fillScreen();
         primaryStage.show();
     }
 
@@ -70,9 +72,19 @@ public class SceneManager {
             Scene temp = primaryStage.getScene();
             primaryStage.setScene(previousScene);
             previousScene = temp;
-            primaryStage.setMaximized(true);
+            fillScreen();
             primaryStage.show();
         }
+    }
+
+    /** Forces the stage to cover the full usable screen area. */
+    private void fillScreen() {
+        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+        primaryStage.setX(bounds.getMinX());
+        primaryStage.setY(bounds.getMinY());
+        primaryStage.setWidth(bounds.getWidth());
+        primaryStage.setHeight(bounds.getHeight());
+        primaryStage.setMaximized(true);
     }
 
     public Scene getPreviousScene() { return previousScene; }
