@@ -13,47 +13,19 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
-/**
- * Convert Base Materials → Retail Products Screen (Manager-only).
- *
- * <h3>Layout</h3>
- * The screen is organised into three clearly labelled sections — one per product
- * type (Tees, Totes, Pins) — all on the same scrollable screen.  This matches
- * the requirement that conversion is "bukod bukod ang update based sa size" but
- * stays "same screen lang para clean".
- *
- * <h3>Material availability check</h3>
- * Each row shows a colour-coded availability indicator:
- * <ul>
- *   <li>Green ✓ – sufficient base materials to convert at least 1 unit</li>
- *   <li>Red ✗  – not enough base materials</li>
- * </ul>
- * This gives the manager a quick overview before clicking Produce.
- *
- * <h3>Printing cost info bar</h3>
- * A persistent banner at the top reminds the manager of the printing costs
- * that are automatically recorded as a CONVERSION cash-out:
- * Tee ₱100 · Tote ₱100 · Pin ₱5.
- *
- * <h3>No "Restock" button here</h3>
- * Products can only be added to stock through this convert screen.
- * The product inventory table in InventoryView has no restock button.
- */
+// this class builds the Convert Base Materials → Products screen (manager-only)
+	// the screen is split into three sections on the same scrollable page: Tees, Totes, Pins
+	// each section has a table where the manager picks a product row, enters a qty, and clicks Produce
+	// the actual conversion logic lives in the controller and AppSystem, not here
 public class ConvertMaterialsView {
 
-    /**
-     * Builds the Convert Materials scene.
-     *
-     * @param products  All menu products (will be split by ProductType internally)
-     * @param onConvert BiConsumer called when the manager clicks Produce
-     * @param navItems  Sidebar navigation items
-     * @param onLogout  Logout action
-     * @param onBack    Back button action
-     * @return Fully built Scene
-     */
+	
+    // this method builds and returns the full Convert Materials scene
+	    // products is the full list — this class splits them by type internally
+	    // onConvert is a BiConsumer that takes (product, quantity) and fires when Produce is clicked
     public static Scene build(
             List<Product> products,
-            BiConsumer<Product, Integer> onConvert,
+            BiConsumer<Product, Integer> onConvert, // called with (product, quantity) on Produce
             List<SidebarView.NavItem> navItems,
             Runnable onLogout,
             Runnable onBack
@@ -66,7 +38,7 @@ public class ConvertMaterialsView {
         VBox mainContent = new VBox(0);
         HBox.setHgrow(mainContent, Priority.ALWAYS);
 
-        // ── Header ────────────────────────────────────────────────────────────
+    // Header
         HBox header = new HBox(12);
         header.setStyle(Styles.HEADER_BG);
         header.setPadding(new Insets(14, 22, 14, 22));
@@ -79,7 +51,11 @@ public class ConvertMaterialsView {
         titleLbl.setStyle(Styles.HEADER_TITLE);
         header.getChildren().addAll(backBtn, titleLbl);
 
-        // ── Printing cost info bar ─────────────────────────────────────────────
+        
+        
+    // Info bar 
+        // permanent reminder about printing costs so the manager knows cash will be deducted
+        // it stays visible the whole time as a reference
         HBox infoBar = new HBox();
         infoBar.setPadding(new Insets(10, 16, 10, 16));
         infoBar.setStyle("-fx-background-color:#EDE7F6;"
@@ -93,20 +69,25 @@ public class ConvertMaterialsView {
         HBox.setHgrow(info, Priority.ALWAYS);
         infoBar.getChildren().add(info);
 
-        // ── Scrollable body with three product-type sections ──────────────────
-        VBox body = new VBox(24);
+     // Scrollable body with three product-type sections
+        // each section is a separate VBox with a heading and a table
+        // body VBox holds all three sections stacked vertically
+        VBox body = new VBox(24); // 24px gap between sections
         body.setPadding(new Insets(16));
 
+        // split the products list into three groups by type
         List<Product> tees  = filter(products, ProductType.SHIRT);
         List<Product> totes = filter(products, ProductType.TOTE_BAG);
         List<Product> pins  = filter(products, ProductType.PIN);
 
+        // only add a section if there are products of that type
         if (!tees.isEmpty())  body.getChildren().add(buildSection("👕  Tees",  tees,  onConvert));
         if (!totes.isEmpty()) body.getChildren().add(buildSection("👜  Totes", totes, onConvert));
         if (!pins.isEmpty())  body.getChildren().add(buildSection("📌  Pins",  pins,  onConvert));
 
+        // wrap the body in a ScrollPane so it's scrollable when content overflows
         ScrollPane scroll = new ScrollPane(body);
-        scroll.setFitToWidth(true);
+        scroll.setFitToWidth(true); // body stretches to fill the scroll pane width
         scroll.setStyle("-fx-background-color:transparent;-fx-background:transparent;"
                 + "-fx-border-color:transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -120,20 +101,14 @@ public class ConvertMaterialsView {
         return scene;
     }
 
-    // ── Section builder ───────────────────────────────────────────────────────
-
-    /**
-     * Builds a labelled section (header label + table) for one product type.
-     *
-     * @param sectionTitle Display title (e.g. "👕  Tees")
-     * @param products     Products of this type
-     * @param onConvert    BiConsumer called when Produce is clicked
-     * @return VBox containing the section title and table
-     */
+    
+    
+    
+    // this method creates one product-type section: a bold heading label + the table below it
     private static VBox buildSection(String sectionTitle,
                                       List<Product> products,
                                       BiConsumer<Product, Integer> onConvert) {
-        VBox section = new VBox(6);
+        VBox section = new VBox(6); // 6px gap between heading and table
 
         Label heading = new Label(sectionTitle);
         heading.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:"
@@ -143,24 +118,12 @@ public class ConvertMaterialsView {
         return section;
     }
 
-    // ── Table builder ─────────────────────────────────────────────────────────
-
-    /**
-     * Builds the convert-action table for a list of products.
-     *
-     * Columns:
-     * <ul>
-     *   <li>Product – name</li>
-     *   <li>Size    – S/M/L or "—"</li>
-     *   <li>Stock   – current finished product stock</li>
-     *   <li>Base Material Required (per unit) – name + available quantity</li>
-     *   <li>Can Convert? – green ✓ or red ✗</li>
-     *   <li>Produce – qty field + Produce button</li>
-     * </ul>
-     *
-     * @param products  Products to populate the table with
-     * @param onConvert BiConsumer called with (product, quantity) on confirm
-     */
+    
+    
+    
+    // this method builds the convert-action table for one product type
+	    // columns: Product name | Size | Current Stock | Base Material needed | Can Convert? | Produce action
+	    // the Produce column has a qty text field + Produce button inline per row
     @SuppressWarnings("unchecked")
     private static TableView<Product> buildTable(List<Product> products,
                                                   BiConsumer<Product, Integer> onConvert) {
@@ -168,18 +131,20 @@ public class ConvertMaterialsView {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setStyle("-fx-background-color:white;-fx-border-color:#D1B3E8;");
         table.setPlaceholder(new Label("No products in this category."));
-        // Shrink table to fit content (max 6 rows before scrolling)
+
+        // shrink the table height to fit content so sections don't have lots of blank space
+        // fixedCellSize × (itemCount + header row) = total height
         table.setFixedCellSize(50);
         table.prefHeightProperty().bind(
                 table.fixedCellSizeProperty().multiply(
                         javafx.beans.binding.Bindings.size(table.getItems()).add(1.2)));
 
-        // Product name
+        // product name column
         TableColumn<Product, String> nameCol = new TableColumn<>("Product");
         nameCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getName()));
         nameCol.setMinWidth(180);
 
-        // Size
+        // size column — N_A becomes a dash for totes and pins
         TableColumn<Product, String> sizeCol = new TableColumn<>("Size");
         sizeCol.setCellValueFactory(d -> {
             String s = d.getValue().getSize().name();
@@ -187,19 +152,21 @@ public class ConvertMaterialsView {
         });
         sizeCol.setMinWidth(60);
 
-        // Current stock
+        // current finished product stock
         TableColumn<Product, String> stockCol = new TableColumn<>("Stock");
         stockCol.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().getStockQuantity())));
         stockCol.setMinWidth(60);
 
-        // Base material required (per unit) with current availability
+        // base materials required per unit — shows name and current available qty
+        // uses a custom cell because it displays a multi-line Label, not just a string
         TableColumn<Product, String> matsCol = new TableColumn<>("Base Material (per unit)");
         matsCol.setCellFactory(col -> new TableCell<Product, String>() {
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (!empty) {
                     Product p = getTableView().getItems().get(getIndex());
+                    // build a multi-line string listing each required material and its available stock
                     StringBuilder sb = new StringBuilder();
                     p.getMaterialsNeeded().forEach(r ->
                             sb.append(r.getBaseMaterial().getName())
@@ -209,39 +176,47 @@ public class ConvertMaterialsView {
                     Label lbl = new Label(sb.toString().trim());
                     lbl.setStyle("-fx-font-size:11px;");
                     lbl.setWrapText(true);
-                    setGraphic(lbl); setText(null);
+                    setGraphic(lbl); // setGraphic places a Node in the cell instead of text
+                    setText(null);
                 } else { setGraphic(null); setText(null); }
             }
         });
         matsCol.setMinWidth(240);
 
-        // Can Convert?
+        // can convert? — green ✓ if all materials have enough stock, red ✗ if not
         TableColumn<Product, String> availCol = new TableColumn<>("Can Convert?");
         availCol.setCellFactory(col -> new TableCell<Product, String>() {
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (!empty) {
                     Product p = getTableView().getItems().get(getIndex());
+                    // check if every required material has enough stock for at least 1 unit
+                    // allMatch returns true only if the condition holds for every element
+                    // ref on Stream.allMatch: https://docs.oracle.com/en/java/se/21/docs/api/java.base/java/util/stream/Stream.html#allMatch(java.util.function.Predicate)
                     boolean canConvert = p.getMaterialsNeeded().stream().allMatch(
                             r -> r.getBaseMaterial().getStockQuantity()
                                     >= r.getRequiredQuantity());
                     Label lbl = new Label(canConvert ? "✓ Yes" : "✗ No");
                     lbl.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:"
                             + (canConvert ? "#27AE60" : "#C0392B") + ";");
-                    setGraphic(lbl); setText(null);
+                    setGraphic(lbl);
+                    setText(null);
                 } else { setGraphic(null); setText(null); }
             }
         });
         availCol.setMinWidth(90);
 
-        // Produce action
+        // Produce column — qty field + Produce button per row
+        	// when Produce is clicked, parses qty and calls onConvert with (product, qty)
         TableColumn<Product, Void> actionCol = new TableColumn<>("Produce");
         actionCol.setMinWidth(160);
         actionCol.setCellFactory(col -> new TableCell<Product, Void>() {
+            // create the qty field and button once per cell (not per update)
             private final TextField qtyField = new TextField("1");
             private final Button    btn      = new Button("Produce");
             private final HBox      box      = new HBox(8, qtyField, btn);
             {
+                // instance initializer block — runs once when the cell is created
                 box.setAlignment(Pos.CENTER);
                 qtyField.setPrefWidth(55);
                 qtyField.setStyle(Styles.TEXT_FIELD);
@@ -250,8 +225,8 @@ public class ConvertMaterialsView {
                     Product p = getTableView().getItems().get(getIndex());
                     try {
                         int qty = Integer.parseInt(qtyField.getText().trim());
-                        if (qty <= 0) throw new NumberFormatException();
-                        onConvert.accept(p, qty);
+                        if (qty <= 0) throw new NumberFormatException(); // must be positive
+                        onConvert.accept(p, qty); // fire the controller's convert handler
                     } catch (NumberFormatException ex) {
                         new Alert(Alert.AlertType.ERROR,
                                 "Enter a positive integer quantity.", ButtonType.OK)
@@ -259,9 +234,10 @@ public class ConvertMaterialsView {
                     }
                 });
             }
-            @Override protected void updateItem(Void v, boolean empty) {
+            @Override 
+            protected void updateItem(Void v, boolean empty) {
                 super.updateItem(v, empty);
-                setGraphic(empty ? null : box);
+                setGraphic(empty ? null : box); // hide the controls on empty rows
             }
         });
 
@@ -270,11 +246,20 @@ public class ConvertMaterialsView {
         return table;
     }
 
-    // ── Helper ────────────────────────────────────────────────────────────────
-
+    
+    
+    // this method filters the full product list to only those matching a given ProductType
     private static List<Product> filter(List<Product> all, ProductType type) {
         return all.stream()
                 .filter(p -> p.getProductType() == type)
                 .collect(Collectors.toList());
     }
 }
+
+
+
+// Reference on BiConsumer: https://docs.oracle.com/en/java/se/21/docs/api/java.base/java/util/function/BiConsumer.html
+// Reference on ScrollPane: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/ScrollPane.html
+// Reference on fixedCellSize: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TableView.html
+// Reference on TableCell with graphic: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TableCell.html
+// Reference on Stream.filter: https://docs.oracle.com/en/java/se/21/docs/api/java.base/java/util/stream/Stream.html#filter(java.util.function.Predicate)
