@@ -230,6 +230,4 @@ public class Styles {
 	//dropshadow effect: // https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/effect/DropShadow.html
 
 //Why not use application.css?
-	//Since we're switching scenes constantly (each screen is its own Scene), applying CSS consistently
-	//across all of them is more complicated. Keeping styles as Java string constants here means every view 
-	//can just import this class and use the same strings without worrying about stylesheet loading order.
+	//to centralize reusable styling and to maintain consistency across dynamically generated JavaFX scenes and components
