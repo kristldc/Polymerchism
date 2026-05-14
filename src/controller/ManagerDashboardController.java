@@ -9,7 +9,6 @@ import model.menu.Product;
 import model.sales.TransactionType;
 import util.AppSystem;
 import util.SceneManager;
-import view.InventoryView;
 import view.ManagerDashboardView;
 import view.MenuView;
 import view.SidebarView;
