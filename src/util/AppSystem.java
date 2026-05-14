@@ -2,7 +2,6 @@ package util;
 
 import model.inventory.BaseMaterial;
 import model.inventory.Inventory;
-import model.inventory.Item;
 import model.inventory.MaterialRequirement;
 import model.menu.ItemSize;
 import model.menu.Menu;
@@ -496,7 +495,7 @@ public class AppSystem {
         Product p = new Product(id, name, "Tee",
                 theme + " themed t-shirt (" + size.name().toLowerCase() + ")",
                 5, theme, ProductType.SHIRT, size,
-                "assets/images/" + imgBase + ".png", true, 250.0);
+                "src/assets/images/" + imgBase + ".png", true, 250.0);
         p.addMaterialRequirement(new MaterialRequirement(mat, 1));
         menu.addMenuItem(p);
         inventory.addItem(p);
@@ -508,7 +507,7 @@ public class AppSystem {
         Product p = new Product(id, name, "Tote",
                 theme + " themed tote bag",
                 5, theme, ProductType.TOTE_BAG, ItemSize.N_A,
-                "assets/images/" + imgBase + ".png", true, 182.0);
+                "src/assets/images/" + imgBase + ".png", true, 182.0);
         p.addMaterialRequirement(new MaterialRequirement(mat, 1));
         menu.addMenuItem(p);
         inventory.addItem(p);
@@ -520,7 +519,7 @@ public class AppSystem {
         Product p = new Product(id, name, "Pin",
                 theme + " themed button pin",
                 10, theme, ProductType.PIN, ItemSize.N_A,
-                "assets/images/" + imgBase + ".png", true, 213.0);
+                "src/assets/images/" + imgBase + ".png", true, 213.0);
         p.addMaterialRequirement(new MaterialRequirement(mat, 1));
         menu.addMenuItem(p);
         inventory.addItem(p);
