@@ -18,33 +18,38 @@ import java.util.stream.Collectors;
 /**
  * Controller for the Inventory screen.
  *
- * <p><b>Manager view</b> – Two tabs (Product Inventory / Base Material Inventory).
- * Each tab has its own independent search/filter/sort state so that actions in
- * one tab do not accidentally redirect to the other.  The dropdown uses
- * human-readable labels ("Tees", "Totes", "Pins") which are mapped to the
- * correct category tokens before filtering:
- * <ul>
- *   <li>Product categories: "Tee", "Tote", "Pin" → labels match directly.</li>
- *   <li>Base material categories: "Shirt", "Tote", "Pin" → "Tees" maps to "shirt",
- *       "Totes" maps to "tote", "Pins" maps to "pin".</li>
- * </ul>
- * Using the same label set for both tabs avoids a confusing split UI while still
- * filtering correctly because each tab calls its own {@code categoryToken()} path.</p>
+ * <h3>Tab-persistence fix</h3>
+ * The manager view uses a {@link javafx.scene.control.TabPane} with two tabs:
+ * <ol>
+ *   <li>Product Inventory (index 0)</li>
+ *   <li>Base Material Inventory (index 1)</li>
+ * </ol>
+ * Because every action calls {@link #show()} which rebuilds the entire scene,
+ * the previously active tab would always reset to index 0 (Products).  This is
+ * fixed by keeping an {@link #activeTabIndex} field that is updated via a
+ * tab-change listener wired in the view, and passed back into
+ * {@link InventoryView#build} so the correct tab is re-selected on rebuild.
  *
- * <p><b>Cashier view</b> – Read-only single tab showing Products only.</p>
+ * <h3>Entry points</h3>
+ * <ul>
+ *   <li>{@link #show()}             – opens on whichever tab was last active
+ *       (or Products if first load).</li>
+ *   <li>{@link #showMaterialsTab()} – always opens on the Base Material tab
+ *       (used by the Manager Dashboard "Restock Base Materials" quick action).</li>
+ * </ul>
  *
  * <h3>Restock routing</h3>
- * All restocks go through {@link AppSystem#restockBaseMaterial} which records a
- * RESTOCK cash-out automatically.  Controllers must not call
+ * All restocks go through {@link AppSystem#restockBaseMaterial} which
+ * records a RESTOCK cash-out automatically.  Never call
  * {@code material.addStock()} directly.
  */
 public class InventoryController {
 
-    private final AppSystem      system;
+    private final AppSystem       system;
     private final LoginController loginController;
-    private final Runnable       onBack;
+    private final Runnable        onBack;
 
-    // ── Per-tab state ──────────────────────────────────────────────────────────
+    // ── Per-tab filter state ──────────────────────────────────────────────────
     private String productSearch    = "";
     private String productCategory  = "All";
     private String productQtySort   = "";
@@ -52,6 +57,13 @@ public class InventoryController {
     private String materialSearch   = "";
     private String materialCategory = "All";
     private String materialQtySort  = "";
+
+    /**
+     * Index of the currently active tab (0 = Products, 1 = Base Materials).
+     * Persisted across {@link #show()} rebuilds so the user stays on the
+     * same tab after every action.
+     */
+    private int activeTabIndex = 0;
 
     public InventoryController(AppSystem system, LoginController loginController, Runnable onBack) {
         this.system          = system;
@@ -62,10 +74,26 @@ public class InventoryController {
     // ── Show ──────────────────────────────────────────────────────────────────
 
     /**
-     * Builds and displays the Inventory scene.  Called on first load and after
-     * every data-mutating action to refresh the tables.
+     * Builds and displays the Inventory scene, restoring the last active tab.
+     * Called on first load and after every data-mutating action.
      */
     public void show() {
+        showTab(activeTabIndex);
+    }
+
+    /**
+     * Opens the Inventory screen and selects the Base Material Inventory tab
+     * (index 1).  Called by the Manager Dashboard "Restock Base Materials"
+     * quick action so the user lands on the correct tab without an extra click.
+     */
+    public void showMaterialsTab() {
+        activeTabIndex = 1;
+        show();
+    }
+
+    // ── Internal show ─────────────────────────────────────────────────────────
+
+    private void showTab(int tabIndex) {
         boolean isManager = system.getCurrentUser().getRole() == UserRole.MANAGER;
 
         List<Item> products  = getFilteredProducts();
@@ -84,12 +112,27 @@ public class InventoryController {
         SceneManager.getInstance().switchTo(
                 InventoryView.build(
                         products, materials, isManager,
+                        tabIndex,                    // ← active tab restored here
                         productSearch, productCategory,
                         materialSearch, materialCategory,
                         this::onProductSearch, this::onProductFilter, this::onProductQtySort,
                         this::onMaterialSearch, this::onMaterialFilter, this::onMaterialQtySort,
+                        this::onTabChanged,          // ← tab-change listener
                         buildCallbacks(isManager),
                         navItems, this::onLogout, onBack));
+    }
+
+    // ── Tab-change callback ───────────────────────────────────────────────────
+
+    /**
+     * Called by the view whenever the user switches tabs.
+     * Updates {@link #activeTabIndex} so the next {@link #show()} call
+     * re-selects the same tab.
+     *
+     * @param index New tab index (0 = Products, 1 = Base Materials)
+     */
+    private void onTabChanged(int index) {
+        activeTabIndex = index;
     }
 
     // ── Product tab handlers ──────────────────────────────────────────────────
@@ -113,25 +156,30 @@ public class InventoryController {
 
     private void onMaterialSearch(String query) {
         materialSearch = query == null ? "" : query.trim();
+        // Keep on materials tab after search
+        activeTabIndex = 1;
         show();
     }
 
     /**
-     * Called when the manager picks an option in the Base Material tab dropdown.
-     * Stores the label as-is; {@link #materialCategoryToken(String)} translates
-     * it to the correct category string at filter time.
+     * Called when the manager picks a filter option in the Base Material tab.
      *
-     * Previously this method updated {@code productCategory} instead of
-     * {@code materialCategory}, which caused the view to rebuild with the product
-     * filter changed — making it look like the tab had jumped back to Products.
+     * <p><b>Critical:</b> this must update {@code materialCategory} — NOT
+     * {@code productCategory}.  Updating the wrong field caused the scene to
+     * rebuild with changed product filters, making JavaFX select the first
+     * matching tab (Products), which looked like the tab was jumping back.</p>
      */
     private void onMaterialFilter(String category) {
         materialCategory = category == null ? "All" : category;
+        // Keep on materials tab after filter change
+        activeTabIndex = 1;
         show();
     }
 
     private void onMaterialQtySort() {
         materialQtySort = nextSort(materialQtySort);
+        // Keep on materials tab after sort
+        activeTabIndex = 1;
         show();
     }
 
@@ -153,7 +201,7 @@ public class InventoryController {
 
     /**
      * Maps a dropdown label to a lowercase substring token for PRODUCT categories.
-     * Product categories in AppSystem seed data: "Tee", "Tote", "Pin".
+     * Product categories in seed data: "Tee", "Tote", "Pin".
      */
     private String productCategoryToken(String label) {
         if (label == null || label.equalsIgnoreCase("All")) return "";
@@ -167,17 +215,14 @@ public class InventoryController {
 
     /**
      * Maps a dropdown label to a lowercase substring token for BASE MATERIAL categories.
-     * Base material categories in AppSystem seed data: "Shirt", "Tote", "Pin".
+     * Base material categories in seed data: "Shirt", "Tote", "Pin".
      *
-     * This is the key fix — the old code called {@code categoryToken()} for both
-     * product and material tabs, which mapped "Tees" → "tee" even though base
-     * material category is "Shirt" (not "Tee"), causing no results to match and
-     * the dropdown appearing to do nothing (or the tab appearing to reset).
+     * "Tees" → "shirt" because base material category is "Shirt", not "Tee".
      */
     private String materialCategoryToken(String label) {
         if (label == null || label.equalsIgnoreCase("All")) return "";
         switch (label.toLowerCase()) {
-            case "tees":  return "shirt";   // base material category = "Shirt"
+            case "tees":  return "shirt";
             case "totes": return "tote";
             case "pins":  return "pin";
             default:      return label.toLowerCase();
@@ -209,7 +254,7 @@ public class InventoryController {
         return items;
     }
 
-    /** Cycles sort state: "" → "asc" → "desc" → "". */
+    /** Cycles sort direction: "" → "asc" → "desc" → "". */
     private String nextSort(String current) {
         switch (current) {
             case "asc":  return "desc";
@@ -242,8 +287,9 @@ public class InventoryController {
     // ── Add Base Material ─────────────────────────────────────────────────────
 
     /**
-     * Opens the Add Base Material dialog and creates a new {@link BaseMaterial}
-     * with a sequential ID.  The new item is saved to inventory.txt.
+     * Opens the Add Base Material dialog. On save, creates a new
+     * {@link BaseMaterial} with a sequential ID and persists inventory.
+     * After saving, stays on the Base Material tab.
      */
     private void handleAddMaterial() {
         InventoryView.BaseMaterialFormResult r = InventoryView.showBaseMaterialDialog(null);
@@ -260,15 +306,17 @@ public class InventoryController {
         system.getInventory().addItem(m);
         new PersistenceHandler(system).saveInventory();
         showInfo("Base Material Added", r.name + " added successfully.");
+        activeTabIndex = 1;   // stay on base material tab
         show();
     }
 
     // ── Edit ──────────────────────────────────────────────────────────────────
 
     /**
-     * Dispatches to the correct edit dialog based on item type.
-     * Products: only name and profit % are editable (selling price is computed).
-     * Base materials: all fields are editable.
+     * Opens the appropriate edit dialog for the item type.
+     * After saving, returns to the same tab the item came from.
+     *
+     * @param item Item to edit (Product or BaseMaterial)
      */
     private void handleEdit(Item item) {
         if (item instanceof Product) {
@@ -280,6 +328,7 @@ public class InventoryController {
             system.getMenu().editMenuItem(product);
             new PersistenceHandler(system).saveAll();
             showInfo("Product Updated", "Product updated successfully.");
+            activeTabIndex = 0;   // stay on products tab
             show();
             return;
         }
@@ -295,6 +344,7 @@ public class InventoryController {
             m.setUnit(r.unit);
             new PersistenceHandler(system).saveInventory();
             showInfo("Material Updated", "Base material updated successfully.");
+            activeTabIndex = 1;   // stay on base material tab
             show();
         }
     }
@@ -302,10 +352,15 @@ public class InventoryController {
     // ── Delete ────────────────────────────────────────────────────────────────
 
     /**
-     * Confirms then deletes the item.  If a base material is deleted, dependent
-     * products are marked unavailable to prevent invalid sales or conversions.
+     * Confirms then deletes the item.
+     * If a base material is deleted, all products that require it are marked
+     * unavailable so they cannot be sold or converted.
+     *
+     * @param item Item to delete
      */
     private void handleDelete(Item item) {
+        int tabAfterDelete = (item instanceof BaseMaterial) ? 1 : 0;
+
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Delete \"" + item.getName() + "\"?",
                 ButtonType.YES, ButtonType.NO);
@@ -323,6 +378,7 @@ public class InventoryController {
             system.getInventory().removeItem(item.getItemId());
             new PersistenceHandler(system).saveAll();
             showInfo("Deleted", item.getName() + " deleted.");
+            activeTabIndex = tabAfterDelete;
             show();
         });
     }
@@ -330,12 +386,17 @@ public class InventoryController {
     // ── Restock ───────────────────────────────────────────────────────────────
 
     /**
-     * Prompts for restock quantity, shows the total cost, then calls
+     * Shows the restock quantity prompt for the given material, confirms the
+     * total cash-out cost, then delegates to
      * {@link AppSystem#restockBaseMaterial} which handles stock update,
-     * RESTOCK transaction recording, and persistence.
+     * RESTOCK transaction recording, and persistence in one atomic call.
      *
-     * Never calls {@code material.addStock()} directly — that would bypass
-     * the transaction log and the persistence save.
+     * <b>Never</b> calls {@code material.addStock()} directly — that would
+     * bypass the transaction log and the persistence save.
+     *
+     * After restocking, stays on the Base Material tab.
+     *
+     * @param material Base material to restock
      */
     private void handleRestock(BaseMaterial material) {
         TextInputDialog dlg = new TextInputDialog();
@@ -362,6 +423,7 @@ public class InventoryController {
                             qty + " unit(s) added to " + material.getName()
                             + ".\nNew stock: " + material.getStockQuantity()
                             + "\nCash out: ₱" + String.format("%.2f", totalCost));
+                    activeTabIndex = 1;   // stay on base material tab
                     show();
                 });
             } catch (NumberFormatException e) {
@@ -372,6 +434,7 @@ public class InventoryController {
 
     // ── Convert ───────────────────────────────────────────────────────────────
 
+    /** Opens the Convert Base Materials → Products screen. */
     private void openConvertScreen() {
         new ConvertMaterialsController(system, loginController, this::show).show();
     }
