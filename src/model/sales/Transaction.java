@@ -12,35 +12,28 @@ import java.time.format.DateTimeFormatter;
  *   MANUAL_OUT – manager manual cash-out (balance decreases)
  *   RESTOCK    – auto cash-out when manager restocks a base material
  *   CONVERSION – auto cash-out when manager converts base materials to product
- *
- * {@link #isCashIn()} returns {@code true} only for SALE and MANUAL_IN.
- * All other types are cash-out (balance decreases).
  */
 public class Transaction {
-
     private static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private String           transactionId;
-    private LocalDateTime    timestamp;
-    private TransactionType  transactionType;
-    private double           amount;
-    private String           description;
-    /** Linked Order ID for SALE transactions; null for all other types. */
-    private String           orderId;
-    /** Running cash balance immediately after this transaction was applied. */
-    private double           runningBalance;
+    private String transactionId;
+    private LocalDateTime timestamp;
+    private TransactionType transactionType;
+    private double amount;
+    private String description;
+    private String orderId; //linked order ID for SALE transactions, null for other types
+    private double runningBalance; //running cash balance immediately after this transaction was applied
 
     /**
-     * Constructs a Transaction.
-     *
-     * @param transactionId  Unique, sequential transaction identifier (e.g. TXN-001)
-     * @param timestamp      Date/time the transaction was recorded
-     * @param transactionType Type of transaction (see {@link TransactionType})
-     * @param amount         Absolute value of the transaction (always positive)
-     * @param description    Human-readable description shown in the cash-flow log
-     * @param orderId        Linked Order ID for SALE type; {@code null} otherwise
-     * @param runningBalance Cash balance after this transaction
+     * CONSTRUCTOR
+     * transactionId - Unique sequential transaction identifier (e.g. TXN-001)
+     * timestamp - Date/time the transaction was recorded
+     * transactionType - Type of transaction
+     * amount - Absolute value of the transaction (always positive)
+     * description - Description shown in the cash-flow log
+     * orderId - Linked Order ID for SALE type; null if other type
+     * runningBalance - Cash balance after this transaction
      */
     public Transaction(String transactionId, LocalDateTime timestamp,
                        TransactionType transactionType, double amount,
@@ -54,35 +47,27 @@ public class Transaction {
         this.runningBalance  = runningBalance;
     }
 
-    /** Returns a human-readable timestamp (yyyy-MM-dd HH:mm:ss). */
-    public String getFormattedTimestamp() {
-        return timestamp.format(FORMATTER);
-    }
-
-    /**
-     * Returns {@code true} if this transaction increases the cash balance.
-     * Only {@code SALE} and {@code MANUAL_IN} are cash-in;
-     * {@code MANUAL_OUT}, {@code RESTOCK}, and {@code CONVERSION} are cash-out.
-     */
+    //returns true if transaction increases cash balance
+    //only SALE and MANUAL_IN are cash in
+    //MANUAL_OUT, RESTOCK, and CONVERSION are cash out
     public boolean isCashIn() {
         return transactionType == TransactionType.SALE
                 || transactionType == TransactionType.MANUAL_IN;
     }
 
-    // ── Getters ───────────────────────────────────────────────────────────────
-
-    public String          getTransactionId() { return transactionId; }
-    public LocalDateTime   getTimestamp()     { return timestamp; }
-    public TransactionType getType()          { return transactionType; }
-    public double          getAmount()        { return amount; }
-    public String          getDescription()   { return description; }
-    public String          getOrderId()       { return orderId; }
-    public double          getRunningBalance(){ return runningBalance; }
-
-    // ── Setters ───────────────────────────────────────────────────────────────
-
+    //GETTERS
+    public String getTransactionId() { return transactionId; }
+    public LocalDateTime getTimestamp() { return timestamp; }
+    public String getFormattedTimestamp() { return timestamp.format(FORMATTER); }
+    public TransactionType getType() { return transactionType; }
+    public double getAmount() { return amount; }
+    public String getDescription() { return description; }
+    public String getOrderId() { return orderId; }
+    public double getRunningBalance() { return runningBalance; }
+    
+    //SETTERS
     public void setRunningBalance(double runningBalance) { this.runningBalance = runningBalance; }
-    public void setDescription(String description)       { this.description = description; }
+    public void setDescription(String description) { this.description = description; }
 
     @Override
     public String toString() {

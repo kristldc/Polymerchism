@@ -2,7 +2,6 @@ package model.menu;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 
 /**
  * Manages the list of all products offered.

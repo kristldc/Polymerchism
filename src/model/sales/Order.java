@@ -17,12 +17,10 @@ import java.util.Iterator;
  * The 5% tax is included in the total computation.
  */
 public class Order {
-
     private static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    /** Fixed tax rate applied to all orders: 5% */
-    private static final double TAX_RATE = 0.05;
+    private static final double TAX_RATE = 0.05; //fixed tax rate applied to all orders
 
     private String orderId;
     private LocalDateTime timestamp;
@@ -32,11 +30,10 @@ public class Order {
     private double changeGiven;
 
     /**
-     * Constructs an Order.
-     *
-     * @param orderId   Unique order identifier
-     * @param timestamp Date and time the order was placed
-     * @param cashier   The Cashier who processed this order
+     * CONSTRUCTOR
+     * orderId - Unique order identifier
+     * timestamp - Date and time the order was placed
+     * cashier - Cashier who processed this order
      */
     public Order(String orderId, LocalDateTime timestamp, Cashier cashier) {
         this.orderId = orderId;
@@ -47,11 +44,7 @@ public class Order {
         this.changeGiven = 0.0;
     }
 
-    /**
-     * Computes the subtotal before tax.
-     *
-     * @return Sum of all OrderEntry subtotals
-     */
+    //returns computed subtotal of all subtotal of order entries in order before tax
     public double getSubtotal() {
     	double sum = 0;
     	
@@ -62,43 +55,17 @@ public class Order {
     	return sum;
     }
 
-    /**
-     * Computes the tax amount (5% of subtotal).
-     *
-     * @return Tax amount in Philippine Pesos
-     */
+    //returns computed tax amount of order in Pesos 
     public double getTaxAmount() {
         return getSubtotal() * TAX_RATE;
     }
 
-    /**
-     * Computes the total amount including 5% tax.
-     *
-     * @return Total payable amount in Philippine Pesos
-     */
+    //returns computed total amount of order with 5% tax in Pesos
     public double computeTotal() {
         return getSubtotal() + getTaxAmount();
     }
 
-    /**
-     * Sets the amount tendered and computes the change.
-     *
-     * @param amountTendered Cash provided by the customer
-     * @throws IllegalArgumentException if tendered amount is less than total
-     */
-    public void setAmountTendered(double amountTendered) {
-        if (amountTendered < computeTotal()) {
-            throw new IllegalArgumentException("Tendered amount is insufficient.");
-        }
-        this.amountTendered = amountTendered;
-        this.changeGiven = amountTendered - computeTotal();
-    }
-
-    /**
-     * Checks whether the order is valid (has at least one entry and all items are available).
-     *
-     * @return true if order can be processed
-     */
+    //returns true if order can be processed (has at least one entry and all items r avail), false otherwise
     public boolean isValid() {
         if (orderEntries.isEmpty()) return false;
         for (OrderEntry entry : orderEntries) {
@@ -108,20 +75,12 @@ public class Order {
         return true;
     }
 
-    /**
-     * Adds an OrderEntry to this order.
-     *
-     * @param entry OrderEntry to add
-     */
+    //adds order entry to order
     public void addEntry(OrderEntry entry) {
         orderEntries.add(entry);
     }
 
-    /**
-     * Removes an OrderEntry from this order by product ID.
-     *
-     * @param productId ID of the product to remove from the order
-     */
+    //removes order entry from order by product ID
     public void removeEntry(String productId) {
         Iterator<OrderEntry> iterator = orderEntries.iterator();
         
@@ -133,24 +92,25 @@ public class Order {
         }
     }
 
-    /**
-     * Returns a formatted timestamp string for receipt display.
-     *
-     * @return Formatted timestamp (yyyy-MM-dd HH:mm:ss)
-     */
-    public String getFormattedTimestamp() {
-        return timestamp.format(FORMATTER);
-    }
-
-    // --- Getters ---
-
+    //GETTERS
     public String getOrderId() { return orderId; }
     public LocalDateTime getTimestamp() { return timestamp; }
+    public String getFormattedTimestamp() { return timestamp.format(FORMATTER); } //return formatted timestamp
     public Cashier getCashier() { return cashier; }
     public ArrayList<OrderEntry> getOrderEntries() { return orderEntries; }
     public double getAmountTendered() { return amountTendered; }
     public double getChangeGiven() { return changeGiven; }
     public static double getTaxRate() { return TAX_RATE; }
+
+    //SETTERS
+    //sets amount tendered and computes change, throws exception if tendered amount is less than total
+    public void setAmountTendered(double amountTendered) {
+        if (amountTendered < this.computeTotal()) {
+            throw new IllegalArgumentException("Tendered amount is insufficient.");
+        }
+        this.amountTendered = amountTendered;
+        this.changeGiven = amountTendered - computeTotal();
+    }
 
     @Override
     public String toString() {
