@@ -1,8 +1,8 @@
 package model.inventory;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Manages all items in the Polymerchism inventory system.
@@ -38,10 +38,15 @@ public class Inventory {
      * @return List of BaseMaterial items
      */
     public List<BaseMaterial> getBaseMaterials() {
-        return allItems.stream()
-                .filter(item -> item instanceof BaseMaterial)
-                .map(item -> (BaseMaterial) item)
-                .collect(Collectors.toList());
+    	ArrayList<BaseMaterial> baseMaterialList = new ArrayList<>();
+
+		for(Item item: allItems) {
+			if(item instanceof BaseMaterial) {
+				baseMaterialList.add((BaseMaterial) item);
+			}
+		}
+
+		return baseMaterialList;
     }
 
     /**
@@ -50,9 +55,15 @@ public class Inventory {
      * @return List of low-stock items
      */
     public List<Item> getLowStockItems() {
-        return allItems.stream()
-                .filter(Item::isLowStock)
-                .collect(Collectors.toList());
+    	ArrayList<Item> lowStock = new ArrayList<>();
+		
+    	for(Item item: this.allItems) {
+			if(item.isLowStock()) {
+				lowStock.add(item);
+			}
+		}
+		
+    	return lowStock;
     }
 
     /**
@@ -62,10 +73,13 @@ public class Inventory {
      * @return The matching Item, or null if not found
      */
     public Item findById(String itemId) {
-        return allItems.stream()
-                .filter(item -> item.getItemId().equals(itemId))
-                .findFirst()
-                .orElse(null);
+    	for(Item item: allItems) {
+			if(item.getItemId().equals(itemId)) {
+				return item;
+			}
+		}
+    	
+		return null;
     }
 
     /**
@@ -76,9 +90,15 @@ public class Inventory {
      */
     public List<Item> findByName(String name) {
         String lower = name.toLowerCase();
-        return allItems.stream()
-                .filter(item -> item.getName().toLowerCase().contains(lower))
-                .collect(Collectors.toList());
+        ArrayList<Item> filteredList = new ArrayList<>();
+        
+        for(Item item: allItems) {
+        	if(item.getName().toLowerCase().contains(lower)) {
+        		filteredList.add(item);
+        	}
+        }
+        
+        return filteredList;
     }
 
     /**
@@ -89,9 +109,15 @@ public class Inventory {
      */
     public List<Item> findByCategory(String category) {
         String lower = category.toLowerCase();
-        return allItems.stream()
-                .filter(item -> item.getCategory().toLowerCase().contains(lower))
-                .collect(Collectors.toList());
+        ArrayList<Item> filteredItems = new ArrayList<>();
+        
+        for(Item item: allItems) {
+        	if(item.getCategory().toLowerCase().contains(lower)) {
+        		filteredItems.add(item);
+        	}
+        }
+        
+        return filteredItems;
     }
 
     /**
@@ -110,7 +136,17 @@ public class Inventory {
      * @return true if the item was found and removed, false otherwise
      */
     public boolean removeItem(String itemId) {
-        return allItems.removeIf(item -> item.getItemId().equals(itemId));
+        Iterator<Item> iterator = allItems.iterator();
+        
+        while(iterator.hasNext()) {
+        	Item item = iterator.next();
+        	if(item.getItemId().equals(itemId)) {
+        		iterator.remove();
+        		return true;
+        	}
+        }
+        
+        return false;
     }
 
     /**
