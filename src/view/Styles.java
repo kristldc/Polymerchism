@@ -1,55 +1,55 @@
 package view;
 
-/**
- * Centralized inline style constants for the Polymerchism JavaFX application.
- * All views use these constants to maintain a consistent purple-themed UI
- * matching the Polymerchism brand palette.
- *
- * Primary color:   #9B59B6 (medium purple)
- * Accent color:    #6C2D8E (deep purple, for headers and buttons)
- * Light bg:        #F3EAF7 (lavender white, for content areas)
- * Sidebar:         #A569BD (medium purple, for nav sidebar)
- * White text:      #FFFFFF
- * Dark text:       #2C2C2C
- * Low stock red:   #E74C3C
- */
+// this class holds all the colors and reusable style strings for the whole app like the application.css file
+// instead of writing JavaFX CSS inline in every view file, we store them here as constants and just call Styles.BUTTON_PRIMARY etc.
 public class Styles {
 
-    // --- Color Palette ---
-    public static final String COLOR_PRIMARY     = "#9B59B6";
-    public static final String COLOR_ACCENT      = "#6C2D8E";
-    public static final String COLOR_LIGHT_BG    = "#F3EAF7";
-    public static final String COLOR_SIDEBAR     = "#A569BD";
-    public static final String COLOR_WHITE       = "#FFFFFF";
-    public static final String COLOR_DARK_TEXT   = "#2C2C2C";
-    public static final String COLOR_LOW_STOCK   = "#E74C3C";
-    public static final String COLOR_TABLE_HEADER = "#5B2182";
+	
+	
+// Brand color palette 
+	// hex color codes for Polymerchism's theme
+	// separate constants so we can reuse them inside the style strings below
 
-    // --- Inline Styles ---
+    public static final String COLOR_PRIMARY      = "#9B59B6"; // medium purple for product cards and accents
+    public static final String COLOR_ACCENT       = "#6C2D8E"; // deep purple for headers and primary buttons
+    public static final String COLOR_LIGHT_BG     = "#F3EAF7"; // lavender white as the main background
+    public static final String COLOR_SIDEBAR      = "#A569BD"; // medium purple for the side bar background
+    public static final String COLOR_WHITE        = "#FFFFFF";
+    public static final String COLOR_DARK_TEXT    = "#2C2C2C"; // near-black for readable body text
+    public static final String COLOR_LOW_STOCK    = "#E74C3C"; // red, used for low stock warnings
+    public static final String COLOR_TABLE_HEADER = "#5B2182"; // darker purple for table column headers
 
-    /** Full-window lavender-white background */
+        
+
+// Layout backgrounds 
+
+    // main content area background — light lavender white
     public static final String MAIN_BG =
             "-fx-background-color: " + COLOR_LIGHT_BG + ";";
 
-    /** Deep purple header/navbar background */
+    // top header bar — deep purple
     public static final String HEADER_BG =
             "-fx-background-color: " + COLOR_ACCENT + ";";
 
-    /** Sidebar panel style */
+    // left sidebar background — medium purple
     public static final String SIDEBAR_BG =
             "-fx-background-color: " + COLOR_SIDEBAR + ";";
 
-    /** Primary action button (purple fill, white text) */
+    
+    
+// Buttons
+    
+    // main action button — deep purple fill, white text, rounded corners
     public static final String BUTTON_PRIMARY =
             "-fx-background-color: " + COLOR_ACCENT + "; " +
             "-fx-text-fill: white; " +
             "-fx-font-size: 13px; " +
             "-fx-font-weight: bold; " +
-            "-fx-background-radius: 8; " +
-            "-fx-padding: 8 20 8 20; " +
-            "-fx-cursor: hand;";
+            "-fx-background-radius: 8; " +   // rounded corners
+            "-fx-padding: 8 20 8 20; " +      // top right bottom left padding
+            "-fx-cursor: hand;";              // pointer cursor on hover
 
-    /** Secondary/outline button */
+    // secondary button — medium purple fill, slightly smaller
     public static final String BUTTON_SECONDARY =
             "-fx-background-color: " + COLOR_PRIMARY + "; " +
             "-fx-text-fill: white; " +
@@ -58,7 +58,7 @@ public class Styles {
             "-fx-padding: 6 16 6 16; " +
             "-fx-cursor: hand;";
 
-    /** Danger/destructive action button (red) */
+    // destructive/danger button — red, used for delete actions
     public static final String BUTTON_DANGER =
             "-fx-background-color: #C0392B; " +
             "-fx-text-fill: white; " +
@@ -68,7 +68,7 @@ public class Styles {
             "-fx-padding: 6 16 6 16; " +
             "-fx-cursor: hand;";
 
-    /** Ghost/back button (no fill, purple outline) */
+    // outlined back button — transparent fill, purple border and text
     public static final String BUTTON_BACK =
             "-fx-background-color: transparent; " +
             "-fx-text-fill: " + COLOR_ACCENT + "; " +
@@ -79,20 +79,24 @@ public class Styles {
             "-fx-padding: 5 14 5 14; " +
             "-fx-cursor: hand;";
 
-    /** White sidebar nav button (for active/hover state) */
+        
+
+// Sidebar nav buttons 
+    
+    // default sidebar nav button — transparent background, white text, left-aligned
     public static final String SIDEBAR_BUTTON =
             "-fx-background-color: transparent; " +
             "-fx-text-fill: white; " +
             "-fx-font-size: 13px; " +
             "-fx-font-weight: bold; " +
-            "-fx-alignment: CENTER-LEFT; " +
+            "-fx-alignment: CENTER-LEFT; " +  // text aligned to the left
             "-fx-padding: 10 16 10 16; " +
             "-fx-cursor: hand; " +
             "-fx-background-radius: 6;";
 
-    /** Sidebar button hover highlight */
+    // side bar nav button when the mouse is hovering over it — subtle white highlight
     public static final String SIDEBAR_BUTTON_HOVER =
-            "-fx-background-color: rgba(255,255,255,0.2); " +
+            "-fx-background-color: rgba(255,255,255,0.2); " + // semi-transparent white overlay
             "-fx-text-fill: white; " +
             "-fx-font-size: 13px; " +
             "-fx-font-weight: bold; " +
@@ -101,39 +105,52 @@ public class Styles {
             "-fx-cursor: hand; " +
             "-fx-background-radius: 6;";
 
-    /** Standard white card panel */
-    public static final String CARD_PANEL =
-    	    "-fx-background-color: white;" +
-    	    "-fx-background-radius: 18;" +
-    	    "-fx-border-radius: 18;" +
-    	    "-fx-padding: 18;" +
-    	    "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 12, 0, 0, 4);";
+        
 
-    /** Purple card panel (for product cards) */
+// Cards
+
+    // White content card with rounded corners and a soft shadow
+    public static final String CARD_PANEL =
+            "-fx-background-color: white;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-radius: 18;" +
+            "-fx-padding: 18;" +
+            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 12, 0, 0, 4);";
+    // dropshadow(type, color, radius, spread, x-offset, y-offset)
+
+    // Purple product card used on the cashier dashboard grid
     public static final String PRODUCT_CARD =
             "-fx-background-color: " + COLOR_PRIMARY + "; " +
             "-fx-background-radius: 12; " +
             "-fx-padding: 12; " +
             "-fx-cursor: hand;";
 
-    /** Product card on hover */
+    // Darker purple version of the product card shown when the mouse hovers
     public static final String PRODUCT_CARD_HOVER =
             "-fx-background-color: " + COLOR_ACCENT + "; " +
             "-fx-background-radius: 12; " +
             "-fx-padding: 12; " +
             "-fx-cursor: hand;";
 
-    /** Login panel (white right half) */
+
+    
+// Login screen panels 
+
+    // white right panel on the login form screen
     public static final String LOGIN_PANEL =
             "-fx-background-color: white; " +
             "-fx-padding: 40;";
 
-    /** Login left panel (purple) */
+    // purple left panel on the login form screen
     public static final String LOGIN_LEFT_PANEL =
             "-fx-background-color: " + COLOR_PRIMARY + "; " +
             "-fx-alignment: CENTER;";
 
-    /** TextField input style */
+    
+
+// Form inputs
+
+    // textField style — light lavender background, purple border, padded
     public static final String TEXT_FIELD =
             "-fx-background-color: #EDE7F6; " +
             "-fx-background-radius: 6; " +
@@ -142,13 +159,21 @@ public class Styles {
             "-fx-padding: 8 12 8 12; " +
             "-fx-font-size: 13px;";
 
-    /** Table header row style */
+
+    
+// Table
+
+    // column header row in tables
     public static final String TABLE_HEADER =
             "-fx-background-color: " + COLOR_TABLE_HEADER + "; " +
             "-fx-text-fill: white; " +
             "-fx-font-weight: bold;";
 
-    /** Low stock badge style */
+
+    
+// Labels and badges
+
+    // small red badge used to mark unavailable products ("UNAVAILABLE" tag)
     public static final String LOW_STOCK_BADGE =
             "-fx-background-color: " + COLOR_LOW_STOCK + "; " +
             "-fx-text-fill: white; " +
@@ -156,42 +181,55 @@ public class Styles {
             "-fx-background-radius: 4; " +
             "-fx-padding: 2 6 2 6;";
 
-    /** Section title label style */
+    // section titles inside cards (like "Quick Actions", "Active Order")
     public static final String SECTION_TITLE =
             "-fx-font-size: 18px; " +
             "-fx-font-weight: bold; " +
             "-fx-text-fill: " + COLOR_ACCENT + ";";
 
-    /** Small muted label style */
+    // small grey helper text (like "Stock: 5", "Profit: 250%")
     public static final String LABEL_MUTED =
             "-fx-font-size: 11px; " +
             "-fx-text-fill: #888888;";
 
-    /** Header title (white, large) */
+    // large white bold text used for screen titles in the header bar
     public static final String HEADER_TITLE =
             "-fx-font-size: 22px; " +
             "-fx-font-weight: bold; " +
             "-fx-text-fill: white;";
 
-    /** Amount / price label style */
+    // large purple bold text used for prices on product cards
     public static final String PRICE_LABEL =
             "-fx-font-size: 24px; " +
             "-fx-font-weight: bold; " +
             "-fx-text-fill: " + COLOR_ACCENT + ";";
 
-    /** Greeting text on dashboard */
+    // purple bold text used for "Hello, [name]!" greetings
     public static final String GREETING_LABEL =
             "-fx-font-size: 16px; " +
             "-fx-font-weight: bold; " +
             "-fx-text-fill: " + COLOR_ACCENT + ";";
 
-    /** Image placeholder box */
+    // lavender purple placeholder box shown where an image should be
     public static final String IMAGE_PLACEHOLDER =
             "-fx-background-color: #D1B3E8; " +
             "-fx-background-radius: 8; " +
             "-fx-min-width: 80; " +
             "-fx-min-height: 80;";
 
-    // Prevent instantiation
+
+    // private constructor so nobody can accidentally create a Styles object
+    // since this class is just a holder for constants, not something to instantiate.
     private Styles() {}
 }
+
+
+//References for JavaFX CSS properties:
+	//https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/doc-files/cssref.html
+	//button styling: https://openjfx.io/javadoc/17/javafx.controls/javafx/scene/control/Button.html
+	//dropshadow effect: // https://openjfx.io/javadoc/17/javafx.graphics/javafx/scene/effect/DropShadow.html
+
+//Why not use application.css?
+	//Since we're switching scenes constantly (each screen is its own Scene), applying CSS consistently
+	//across all of them is more complicated. Keeping styles as Java string constants here means every view 
+	//can just import this class and use the same strings without worrying about stylesheet loading order.
