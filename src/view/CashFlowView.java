@@ -15,7 +15,7 @@ import java.util.List;
  * Balance / Cash Flow Screen.
  *
  * <h3>Transaction log table</h3>
- * Displays all recorded transactions in chronological order with columns:
+ * Displays recorded transactions in chronological order with columns:
  * ID | Date/Time | Type | Amount In | Amount Out | Balance After | Description.
  *
  * Type cell colours:
@@ -33,8 +33,12 @@ import java.util.List;
  * If neither is provided, a default label is used.
  *
  * <h3>Manager vs Cashier</h3>
- * The Cash In / Cash Out buttons are shown only in the manager view.
- * Both roles see the full transaction log and current balance.
+ * The manager sees ALL transaction types and can add manual cash entries.
+ * The cashier sees SALE transactions only (their own sales activity) — the same
+ * principle as the cashier inventory showing only finished products, not base
+ * materials.  The screen title also changes: "Balance / Cash Flow" for manager,
+ * "Sales History" for cashier.  The {@link controller.CashFlowController} performs
+ * the filtering before passing the transaction list to this view.
  */
 public class CashFlowView {
 
@@ -83,7 +87,7 @@ public class CashFlowView {
         balPanel.setMaxWidth(310);
 
         body.getChildren().addAll(tableSection, balPanel);
-        mainContent.getChildren().addAll(buildHeader(onBack), body);
+        mainContent.getChildren().addAll(buildHeader(onBack, isManager), body);
         root.getChildren().addAll(sidebar, mainContent);
 
         Scene scene = new Scene(root, LoginView.WINDOW_WIDTH, LoginView.WINDOW_HEIGHT);
@@ -94,7 +98,15 @@ public class CashFlowView {
 
     // ── Header ────────────────────────────────────────────────────────────────
 
-    private static HBox buildHeader(Runnable onBack) {
+    /**
+     * Builds the screen header.
+     * Manager sees "Balance / Cash Flow"; cashier sees "Sales History"
+     * (since the cashier view is filtered to SALE transactions only).
+     *
+     * @param onBack    Back button action
+     * @param isManager {@code true} for the manager title variant
+     */
+    private static HBox buildHeader(Runnable onBack, boolean isManager) {
         HBox h = new HBox(12);
         h.setStyle(Styles.HEADER_BG);
         h.setPadding(new Insets(12, 20, 12, 20));
@@ -103,7 +115,7 @@ public class CashFlowView {
         back.setStyle("-fx-background-color:rgba(255,255,255,0.2);-fx-text-fill:white;"
                 + "-fx-background-radius:6;-fx-padding:5 12 5 12;-fx-cursor:hand;");
         back.setOnAction(e -> onBack.run());
-        Label t = new Label("Balance / Cash Flow");
+        Label t = new Label(isManager ? "Balance / Cash Flow" : "Sales History");
         t.setStyle(Styles.HEADER_TITLE);
         h.getChildren().addAll(back, t);
         return h;
