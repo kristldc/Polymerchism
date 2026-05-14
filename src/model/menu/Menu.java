@@ -5,38 +5,28 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Manages the list of all products offered by Polymerchism.
+ * Manages the list of all products offered.
  * Only accessible by the Manager for editing; Cashiers see products
  * as a read-only display in their dashboard.
  *
  * Handles automatic selling price recomputation when ingredient costs change.
  */
 public class Menu {
-
-    /** Complete list of all menu products (available and unavailable) */
-    private ArrayList<Product> products;
+    private ArrayList<Product> products; //list of all menu products (avail and unavail)
 
     /**
-     * Constructs an empty Menu.
+     * CONSRTUCTOR
      */
     public Menu() {
         this.products = new ArrayList<>();
     }
 
-    /**
-     * Returns all products in the menu regardless of availability.
-     *
-     * @return Full product list
-     */
+    //returns list of all products in menu
     public ArrayList<Product> getAllProducts() {
         return products;
     }
 
-    /**
-     * Returns only products that are currently marked as available for sale.
-     *
-     * @return List of available products
-     */
+    //returns list of available products
     public ArrayList<Product> getAvailableProducts() {
     	ArrayList<Product> available = new ArrayList<>();
 		
@@ -49,13 +39,9 @@ public class Menu {
     	return available;
     }
 
-    /**
-     * Returns products filtered by product type.
-     *
-     * @param type ProductType to filter by (SHIRT, TOTE_BAG, PIN)
-     * @return List of matching products
-     */
-    public List<Product> getProductsByType(ProductType type) {
+    //finds items with specific type,
+    //returns list of matching product
+    public ArrayList<Product> getProductsByType(ProductType type) {
         ArrayList<Product> filteredProducts = new ArrayList<>();
         
         for(Product product: this.products) {
@@ -67,12 +53,7 @@ public class Menu {
         return filteredProducts;
     }
 
-    /**
-     * Finds a product by its unique ID.
-     *
-     * @param productId The ID to search for
-     * @return Matching Product or null
-     */
+    //finds product by its ID, returns matching product or null if not found
     public Product findById(String productId) {
     	for(Product product: products) {
 			if(product.getItemId().equals(productId)) {
@@ -83,21 +64,12 @@ public class Menu {
 		return null;
     }
 
-    /**
-     * Adds a new product to the menu.
-     *
-     * @param product Product to add
-     */
+    //adds new product to menu
     public void addMenuItem(Product product) {
         products.add(product);
     }
 
-    /**
-     * Removes a product from the menu by its ID.
-     *
-     * @param productId ID of the product to remove
-     * @return true if product was found and removed
-     */
+    //removes item from inventory by ID, returns true if item was found and removed, false otherwise
     public boolean removeMenuItem(String productId) {
     	Iterator<Product> iterator = this.products.iterator();
         
@@ -112,12 +84,8 @@ public class Menu {
         return false;
     }
 
-    /**
-     * Replaces an existing product in the menu with updated data.
-     *
-     * @param updatedProduct Product with updated fields (must have matching itemId)
-     * @return true if found and replaced, false otherwise
-     */
+    //updates existing product in inventory, replaces product with matching ID with new item
+    //returns true if product was found and updated, false otherwise
     public boolean editMenuItem(Product updatedProduct) {
         for (int i = 0; i < products.size(); i++) {
             if (products.get(i).getItemId().equals(updatedProduct.getItemId())) {
@@ -128,11 +96,7 @@ public class Menu {
         return false;
     }
 
-    /**
-     * Returns the total number of products in the menu.
-     *
-     * @return Product count
-     */
+    //returns total number of items in inventory
     public int getProductCount() {
         return products.size();
     }
