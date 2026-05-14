@@ -3,9 +3,6 @@ package model.menu;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.stream.Collectors;
-
-import model.inventory.Item;
 
 /**
  * Manages the list of all products offered by Polymerchism.
