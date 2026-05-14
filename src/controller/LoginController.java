@@ -1,7 +1,5 @@
 package controller;
 
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import model.user.UserRole;
 import model.user.User;
 import util.AppSystem;
