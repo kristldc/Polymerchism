@@ -76,15 +76,27 @@ public class SidebarView {
         return sidebar;
     }
 
-    /** Cashier sidebar: product type filters + View Inventory always visible */
+    /**
+     * Cashier sidebar navigation items.
+     * Cashiers can: sell merch (dashboard), view inventory (read-only), and
+     * view their own sales in Cash Flow (read-only, SALE transactions only).
+     *
+     * @param onSellMerch      Action for the Sell Merch (dashboard) button
+     * @param onViewInventory  Action for the View Inventory (read-only) button
+     * @param onCashFlow       Action for the Cash Flow (read-only) button
+     * @param onLogout         Unused parameter kept for call-site compatibility;
+     *                         logout is handled by the sidebar's built-in button
+     */
     public static List<NavItem> cashierNavItems(
             Runnable onSellMerch,
             Runnable onViewInventory,
+            Runnable onCashFlow,
             Runnable onLogout
     ) {
         List<NavItem> items = new ArrayList<>();
-        items.add(new NavItem("Sell Merch", onSellMerch));
-        items.add(new NavItem("View Inventory", onViewInventory));
+        items.add(new NavItem("Sell Merch",       onSellMerch));
+        items.add(new NavItem("View Inventory",   onViewInventory));
+        items.add(new NavItem("Cash Flow",        onCashFlow));
         return items;
     }
 
