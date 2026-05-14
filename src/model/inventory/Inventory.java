@@ -1,260 +1,165 @@
 package model.inventory;
 
 import java.util.ArrayList;
-import model.menu.Menu;
-import model.menu.Product;
-import model.menu.ProductType;
-import model.sales.Order;
-import model.sales.OrderEntry;
-import model.menu.MaterialRequirement;
+import java.util.List;
+import java.util.stream.Collectors;
 
+/**
+ * Manages all items in the Polymerchism inventory system.
+ * Holds both BaseMaterial items (raw inputs) and Product items (sellable).
+ * Provides search, filter, CRUD, and low-stock querying operations.
+ *
+ * Note: Product class is in model.menu but referenced here via Item base class.
+ */
 public class Inventory {
-	private ArrayList<Item> itemList; //holds all items (Product + BaseMaterial)
-	private double totalBalance; //cash is technically a resource to keep track of as well
 
-	//constructor
-	public Inventory(){
-		this.itemList = new ArrayList<>();
-	}
-	
-	// returns list containing all objects in itemList
-	private ArrayList<Item> getAllItems() { 
-		return new ArrayList<>(this.itemList); 
-	}
-	
-	// returns a list containing all Product objects in itemList
-	public ArrayList<Product> getProducts() {
-		ArrayList<Product> ProductList = new ArrayList<>();
-		
-		for(Item item: itemList) {
-			if(item instanceof Product) {
-				ProductList.add((Product) item);
-			}
-		}
-		
-		return ProductList;
-	}
-	
-	// returns a list containing all BaseMaterial objects in itemList
-	public ArrayList<BaseMaterial> getBaseMaterials() {
-		ArrayList<BaseMaterial> baseMaterialList = new ArrayList<>();
-		
-		for(Item item: itemList) {
-			if(item instanceof BaseMaterial) {
-				baseMaterialList.add((BaseMaterial) item);
-			}
-		}
-		
-		return baseMaterialList;
-	}
-	
-	//finds Item by Id
-	public Item findById(String id) {
-		for(Item item: itemList) {
-			if(item.getItemId().equals(id)) {
-				return item;
-			}
-		}
-		return null;
-	}
-	
-	// creates new BaseMaterial object and adds it to itemList
-	private boolean addBaseMaterial(String id, String name, String desc, int qty, ItemSize size, String unit, double cost) {
-		if(this.findById(id) != null) {
-			System.out.println("ITEM WITH ID " + id + " ALREADY EXISTS.");
-			return false;
-		}
-		itemList.add(new BaseMaterial(id, name, desc, qty, size, unit, cost));
-		return true;
-	}
-	
-	// creates new Product object and adds it to itemList
-	// validation checking shall be implemented in controllers
-	private boolean addProduct(String id, String name, String desc, int qty, ItemSize size, ProductType type, double profit, ArrayList<MaterialRequirement> neededMats) {
-		if(this.findById(id) != null) {
-			System.out.println("ITEM WITH ID " + id + " ALREADY EXISTS.");
-			return false;
-		}
-		itemList.add(new Product(id, name, desc, qty, size, type, profit, neededMats));
-		return true;
-	}
-	
-	public void addItem(Item item) {
-		itemList.add(item);
-	}
-	
-	//get all products that use BaseMaterial as their MaterialRequirement (search by id)
-	private ArrayList<Product> getAffectProducts(String id){
-		Item target = findById(id);
-		if(target == null) {
-			return null;
-		}
-		
-		ArrayList<Product> affected = new ArrayList<>();
-		
-		if(target instanceof BaseMaterial) {
-			for(Product product: getProducts()) {
-				for(MaterialRequirement req: product.getNeededMaterials()) {
-					if(req.getBaseMaterial().getItemId().equals(id)) {
-						affected.add(product);
-						break;
-					}
-				}
-			}
-		}
-		return affected;
-	}
-	
-	//remove item 
-	public boolean removeItem(String id) {
-		Item target = findById(id);
-		if(target == null) {
-			return false;
-		}
-		
-		if(target instanceof BaseMaterial) {
-			for(Product product: getProducts()) {
-				for(MaterialRequirement req: product.getNeededMaterials()) {
-					if(req.getBaseMaterial().getItemId().equals(id)) {
-						product.setAvailability(false);
-						break;
-					}
-				}
-			}
-		}
-		itemList.remove(target);
-		return true;
-	}
-	// restocks BaseMaterial based on inputted quantity
-	// inputted qty should be restricted to only positive numbers in controllers
-	private void restockBaseMaterial(String id, int qty) {
-		Item item = findById(id);
-		if(item instanceof BaseMaterial) {
-			item.addStock(qty);
-			System.out.println(item.getName() + " restocked by " + qty);
-		}
-		else {
-			System.out.println("base material with id " + id + " not found.");
-		}
-	}
-	
-	// restocks Product based on current quantity of its needed materials
-	private boolean restockProduct(String id, int qty) {
-		Item item = findById(id);
-		if(!(item instanceof Product)) {
-			System.out.println("Product with id " + id + " not found.");
-			return false;
-		}
-			
-		//check if there are enough required BaseMaterials to make Product based on MaterialRequirement
-		//to make one retailitem there should be enough baseMaterials as store in the neededMaterials attribute of Product
-		Product product = (Product) item;
-		ArrayList<MaterialRequirement> neededBaseMats = product.getNeededMaterials();
-		
-		boolean enoughBaseMats = true;
-		
-		for(MaterialRequirement matReq : neededBaseMats) {
-			int neededQty = matReq.getRequiredQuantity() * qty;
-			int currentQty = matReq.getBaseMaterial().getQuantity();
-			
-			if(neededQty > currentQty) {
-				System.out.println("NOT ENOUGH " + matReq.getBaseMaterial().getName() + " TO RESTOCK " + product.getName());
-				enoughBaseMats = false;
-				//not ending for loop here to get all BaseMaterials that have insufficient quantity to restock Product
-			}
-		}
-		
-		if(enoughBaseMats) {
-			//go through all mat requirement again and deduct everything
-			for(MaterialRequirement matReq : neededBaseMats) {
-				int neededQty = matReq.getRequiredQuantity() * qty;
-				BaseMaterial neededBaseMat = matReq.getBaseMaterial();
-				
-				neededBaseMat.deductStock(neededQty);
-			}
-			
-			product.addStock(qty);
-			
-			System.out.println(product.getName() +" SUCCESSFULLY RESTOCKED");
-			return true;
-		}
-		else {
-			System.out.println("FAILED TO RESTOCK " + product.getName());
-			return false;
-		}
-	}
-	
-	//update cost of baseMaterials and flag affected products
-	public void updateBaseMaterialCost(String id, double newCost) {
-		Item item = findById(id);
-		if(!(item instanceof BaseMaterial)) {
-			return;
-		}
-		
-		((BaseMaterial) item).setUnitCost(newCost);
-		
-		//flag all products using basematerial as price-outdated
-		for(Product product: this.getProducts()) {
-			for(MaterialRequirement req: product.getNeededMaterials()) {
-				if(req.getBaseMaterial().getItemId().equals(id)) {
-					product.setPriceOutdated(true);
-					break;
-				}
-			}
-		}
-		
-		System.out.println("COST UPDATED. AFFECTED PRODUCTS FLAGGED AS OUTDATED.");
-	}
-	
-	//returns low stock items
-	public ArrayList<Item> getLowStockItems(){
-		ArrayList<Item> lowStock = new ArrayList<>();
-		for(Item item: this.itemList) {
-			if(item.isLowStock()) {
-				lowStock.add(item);
-			}
-		}
-		return lowStock;
-	}
+    /** Master list of all inventory items (both base materials and retail products) */
+    private ArrayList<Item> allItems;
 
-	public boolean hasLowStockItems() {
-		return !getLowStockItems().isEmpty();
-	}
-	
-	public boolean deductStockForOrder(Order order) {
-		//check if all entries that have sufficient stock
-		for(OrderEntry entry: order.getOrderEntries()) {
-			Product product = entry.getProduct();
-			if(product.getQuantity() < entry.getQuantity()) {
-				System.out.println("Insufficient Stock: " + product.getName() + " | Needed: " + entry.getQuantity() + " | Available: " + product.getQuantity());
-				return false;
-			}
-		}
-		
-		//deduct
-		for(OrderEntry entry: order.getOrderEntries()) {
-			entry.getProduct().deductStock(entry.getQuantity());
-			if(entry.getProduct().getQuantity() == 0) {
-				entry.getProduct().setAvailability(false);
-			}
-		}
-		
-		return true;
-	}
-	
-	//returns overall total balance
-	public double getTotalBalance() {
-	    return this.totalBalance;
-	}
+    /**
+     * Constructs an empty Inventory.
+     */
+    public Inventory() {
+        this.allItems = new ArrayList<>();
+    }
 
-	//updates overall total balance
-	public void updateBalance(double amountIn, double amountOut) {
-		//dynammic implementation of payment/expenses with or without change
-	    totalBalance += amountIn;
-	    totalBalance -= amountOut;
-	}
-	
-	public void setTotalBalance(double balance) {
-		this.totalBalance = balance;
-	}
+    /**
+     * Returns all items in inventory (base materials + retail products).
+     *
+     * @return Full list of items
+     */
+    public ArrayList<Item> getAllItems() {
+        return allItems;
+    }
+
+    /**
+     * Returns only BaseMaterial items from the inventory.
+     *
+     * @return List of BaseMaterial items
+     */
+    public List<BaseMaterial> getBaseMaterials() {
+        return allItems.stream()
+                .filter(item -> item instanceof BaseMaterial)
+                .map(item -> (BaseMaterial) item)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns all items that are currently low stock (below threshold).
+     *
+     * @return List of low-stock items
+     */
+    public List<Item> getLowStockItems() {
+        return allItems.stream()
+                .filter(Item::isLowStock)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Finds an item by its unique ID.
+     *
+     * @param itemId The ID to search for
+     * @return The matching Item, or null if not found
+     */
+    public Item findById(String itemId) {
+        return allItems.stream()
+                .filter(item -> item.getItemId().equals(itemId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Finds items whose name contains the given search string (case-insensitive).
+     *
+     * @param name Partial or full name to search
+     * @return List of matching items
+     */
+    public List<Item> findByName(String name) {
+        String lower = name.toLowerCase();
+        return allItems.stream()
+                .filter(item -> item.getName().toLowerCase().contains(lower))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Finds items matching a specific category (case-insensitive).
+     *
+     * @param category Category string to match
+     * @return List of matching items
+     */
+    public List<Item> findByCategory(String category) {
+        String lower = category.toLowerCase();
+        return allItems.stream()
+                .filter(item -> item.getCategory().toLowerCase().contains(lower))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Adds a new item to the inventory.
+     *
+     * @param item Item to add
+     */
+    public void addItem(Item item) {
+        allItems.add(item);
+    }
+
+    /**
+     * Removes an item from the inventory by its ID.
+     *
+     * @param itemId The ID of the item to remove
+     * @return true if the item was found and removed, false otherwise
+     */
+    public boolean removeItem(String itemId) {
+        return allItems.removeIf(item -> item.getItemId().equals(itemId));
+    }
+
+    /**
+     * Updates an existing item in inventory.
+     * Replaces the item with a matching ID with the new item.
+     *
+     * @param updatedItem Item with updated data (must have matching itemId)
+     * @return true if item was found and updated, false otherwise
+     */
+    public boolean updateItem(Item updatedItem) {
+        for (int i = 0; i < allItems.size(); i++) {
+            if (allItems.get(i).getItemId().equals(updatedItem.getItemId())) {
+                allItems.set(i, updatedItem);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Deducts stock from multiple items at once (used when processing an order).
+     * If any item has insufficient stock, throws an exception before deducting anything.
+     *
+     * @param requirements List of material requirements to fulfill
+     * @throws IllegalArgumentException if any material has insufficient stock
+     */
+    public void deductStockForOrder(List<MaterialRequirement> requirements) {
+        // Validate all first before deducting
+        for (MaterialRequirement req : requirements) {
+            BaseMaterial mat = req.getBaseMaterial();
+            if (mat.getStockQuantity() < req.getRequiredQuantity()) {
+                throw new IllegalArgumentException(
+                        "Insufficient stock for: " + mat.getName()
+                                + ". Available: " + mat.getStockQuantity()
+                                + ", Required: " + req.getRequiredQuantity());
+            }
+        }
+        // Deduct all
+        for (MaterialRequirement req : requirements) {
+            req.getBaseMaterial().deductStock(req.getRequiredQuantity());
+        }
+    }
+
+    /**
+     * Returns the total number of items in inventory.
+     *
+     * @return Item count
+     */
+    public int getItemCount() {
+        return allItems.size();
+    }
 }
