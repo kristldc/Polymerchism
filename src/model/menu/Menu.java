@@ -1,8 +1,11 @@
 package model.menu;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import model.inventory.Item;
 
 /**
  * Manages the list of all products offered by Polymerchism.
@@ -37,10 +40,16 @@ public class Menu {
      *
      * @return List of available products
      */
-    public List<Product> getAvailableProducts() {
-        return products.stream()
-                .filter(Product::isAvailable)
-                .collect(Collectors.toList());
+    public ArrayList<Product> getAvailableProducts() {
+    	ArrayList<Product> available = new ArrayList<>();
+		
+    	for(Product product: this.products) {
+			if(product.isAvailable()) {
+				available.add(product);
+			}
+		}
+		
+    	return available;
     }
 
     /**
@@ -50,9 +59,15 @@ public class Menu {
      * @return List of matching products
      */
     public List<Product> getProductsByType(ProductType type) {
-        return products.stream()
-                .filter(p -> p.getProductType() == type)
-                .collect(Collectors.toList());
+        ArrayList<Product> filteredProducts = new ArrayList<>();
+        
+        for(Product product: this.products) {
+        	if(product.getProductType() == type) {
+        		filteredProducts.add(product);
+        	}
+        }
+        
+        return filteredProducts;
     }
 
     /**
@@ -62,10 +77,13 @@ public class Menu {
      * @return Matching Product or null
      */
     public Product findById(String productId) {
-        return products.stream()
-                .filter(p -> p.getItemId().equals(productId))
-                .findFirst()
-                .orElse(null);
+    	for(Product product: products) {
+			if(product.getItemId().equals(productId)) {
+				return product;
+			}
+		}
+    	
+		return null;
     }
 
     /**
@@ -84,7 +102,17 @@ public class Menu {
      * @return true if product was found and removed
      */
     public boolean removeMenuItem(String productId) {
-        return products.removeIf(p -> p.getItemId().equals(productId));
+    	Iterator<Product> iterator = this.products.iterator();
+        
+        while(iterator.hasNext()) {
+        	Product product = iterator.next();
+        	if(product.getItemId().equals(productId)) {
+        		iterator.remove();
+        		return true;
+        	}
+        }
+        
+        return false;
     }
 
     /**
