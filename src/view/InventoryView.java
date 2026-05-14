@@ -14,138 +14,79 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * Inventory Screen.
- *
- * <h3>Manager view</h3>
- * Two tabs inside a {@link TabPane}:
- * <ul>
- *   <li><b>Product Inventory</b> (tab 0) – finished products: Name | Category | Size |
- *       Stock Qty | Total Material Cost | Profit % | Selling Price.</li>
- *   <li><b>Base Material Inventory</b> (tab 1) – raw inputs: Name | Category |
- *       Description | Stock Qty | Unit Cost | Unit | Status.</li>
- * </ul>
- *
- * <h3>Tab-persistence</h3>
- * The {@code activeTabIndex} parameter tells the view which tab to select
- * after every scene rebuild triggered by an action.  A tab-change listener
- * notifies the controller via {@code onTabChanged} so {@code activeTabIndex}
- * is always up-to-date in the controller before the next rebuild.
- *
- * Without this mechanism every {@code show()} call would reset the TabPane
- * to index 0 (Products), making it impossible to stay on the Base Material tab.
- *
- * <h3>Toolbar</h3>
- * Each tab has an independent toolbar with:
- * <ul>
- *   <li>Search field — fires on Enter only (no live filtering).</li>
- *   <li>Category ComboBox — restored from {@code selectedCategory} to preserve state.</li>
- *   <li>Qty Sort button — cycles none → ASC → DESC → none.</li>
- *   <li>Action buttons — operate on the selected row.</li>
- * </ul>
- *
- * <h3>Cashier view</h3>
- * Read-only product table: Name | Category | Size | Stock Qty | Price.
- *
- * <h3>Low stock</h3>
- * Low-stock rows are highlighted in light red (#FFEBEE).
- * The Stock Qty cell is rendered in bold red.
- *
- * <h3>Printing cost info bar</h3>
- * A persistent label in the Product tab reminds the manager that printing costs
- * (Tee ₱100 · Tote ₱100 · Pin ₱5) are recorded automatically on conversion.
- */
+
+// this class builds the entire Inventory screen
+	// manager sees two tabs: one for finished products, one for base materials
+	// cashier sees a read-only product table only (simplified view per specs)
 public class InventoryView {
 
-    // ── Callback interface ────────────────────────────────────────────────────
-
-    /**
-     * Actions the controller handles in response to toolbar button presses.
-     */
+    // this interface defines what actions the controller can handle
+	    // when the manager clicks buttons in the inventory toolbar
+	    // the controller implements/provides these via lambda when calling build()
     public interface InventoryActionCallback {
-        /** Manager: add a new base material. */
-        void onAddBaseMaterial();
-        /** Manager: edit the given item (Product or BaseMaterial). */
-        void onEdit(Item item);
-        /** Manager: delete the given item. */
-        void onDelete(Item item);
-        /** Manager: restock the given base material. */
-        void onRestockMaterial(BaseMaterial material);
-        /** Manager: open the Convert Base Materials screen. */
-        void onConvert();
+        void onAddBaseMaterial();       // triggered by "+ Add Material" button
+        void onEdit(Item item);         // triggered by "Edit" button on selected row
+        void onDelete(Item item);       // triggered by "Delete" button on selected row
+        void onRestockMaterial(BaseMaterial material); // triggered by "Restock" button
+        void onConvert();               // opens the Convert Materials screen
     }
 
-    // ── Public build entry-point ──────────────────────────────────────────────
-
-    /**
-     * Builds the full Inventory scene.
-     *
-     * @param products                Filtered list of {@link Product} items
-     * @param baseMaterials           Filtered list of {@link BaseMaterial} items
-     * @param isManager               {@code true} for the manager view
-     * @param activeTabIndex          Tab to select (0 = Products, 1 = Base Materials)
-     * @param selectedProductSearch   Product search string to restore
-     * @param selectedProductCategory Product category filter to restore
-     * @param selectedMaterialSearch  Material search string to restore
-     * @param selectedMaterialCategory Material category filter to restore
-     * @param onProductSearch         Called on Enter in the product search field
-     * @param onProductFilter         Called on product ComboBox change
-     * @param onProductQtySort        Called on product Qty Sort button
-     * @param onMaterialSearch        Called on Enter in the material search field
-     * @param onMaterialFilter        Called on material ComboBox change
-     * @param onMaterialQtySort       Called on material Qty Sort button
-     * @param onTabChanged            Called with new tab index whenever the user switches tabs
-     * @param actionCallback          Handles Edit / Delete / Restock / Add / Convert
-     * @param navItems                Sidebar navigation items
-     * @param onLogout                Logout button runnable
-     * @param onBack                  Back button runnable
-     * @return Fully built {@link Scene}
-     */
+    
+    
+    // this method builds and returns the full inventory Scene
+	    // it receives all the data and callbacks it needs from the controller
+	    // the controller calls this every time the screen needs to refresh
     public static Scene build(
-            List<Item> products,
-            List<Item> baseMaterials,
-            boolean isManager,
-            int activeTabIndex,
-            String selectedProductSearch,
-            String selectedProductCategory,
-            String selectedMaterialSearch,
-            String selectedMaterialCategory,
+    		//parameters
+            List<Item> products,               // filtered list of finished products
+            List<Item> baseMaterials,          // filtered list of base materials
+            boolean isManager,                 // true = manager view, false = cashier
+            int activeTabIndex,                // which tab to restore (0=Products, 1=Materials)
+            String selectedProductSearch,      // current product search text to restore
+            String selectedProductCategory,    // current product filter to restore
+            String selectedMaterialSearch,     // current material search text to restore
+            String selectedMaterialCategory,   // current material filter to restore
+            
+           //called upon events 
             Consumer<String> onProductSearch,
-            Consumer<String> onProductFilter,
-            Runnable onProductQtySort,
-            Consumer<String> onMaterialSearch,
-            Consumer<String> onMaterialFilter,
-            Runnable onMaterialQtySort,
-            IntConsumer onTabChanged,            // NEW: tab-change listener
-            InventoryActionCallback actionCallback,
+            Consumer<String> onProductFilter,  
+            Runnable onProductQtySort,     
+            Consumer<String> onMaterialSearch, 
+            Consumer<String> onMaterialFilter, 
+            Runnable onMaterialQtySort,        
+            IntConsumer onTabChanged,          
+            InventoryActionCallback actionCallback, 
+            
             List<SidebarView.NavItem> navItems,
-            Runnable onLogout,
-            Runnable onBack
+            Runnable onLogout,                
+            Runnable onBack                    
     ) {
+    	
         HBox root = new HBox();
         root.setStyle(Styles.MAIN_BG);
 
         VBox sidebar     = SidebarView.build(navItems, onLogout);
-        VBox mainContent = new VBox(0);
-        HBox.setHgrow(mainContent, Priority.ALWAYS);
+        VBox mainContent = new VBox(0); // 0 = no spacing between header and content
+        HBox.setHgrow(mainContent, Priority.ALWAYS); // main content expands to fill remaining width
 
         mainContent.getChildren().add(buildHeader(onBack));
 
         if (isManager) {
-            // ── Manager: TabPane ──────────────────────────────────────────────
+            // manager gets a TabPane with two tabs side by side
             TabPane tabs = new TabPane();
-            tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-            VBox.setVgrow(tabs, Priority.ALWAYS);
+            tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE); // tabs can't be closed by user
+            VBox.setVgrow(tabs, Priority.ALWAYS); // tabs fill the remaining vertical space
             tabs.setStyle("-fx-background-color:" + Styles.COLOR_LIGHT_BG + ";");
 
-            // ── Product Inventory tab (index 0) ───────────────────────────────
+// Product Inventory Tab (index 0)
             TableView<Item> productTable = buildProductTable();
-            productTable.getItems().setAll(products);
+            productTable.getItems().setAll(products); // populate with current filtered list
 
             HBox productToolbar = buildManagerProductToolbar(
                     productTable, selectedProductSearch, selectedProductCategory,
                     onProductSearch, onProductFilter, onProductQtySort, actionCallback);
 
+            // permanent info bar reminding manager that printing costs are auto-recorded
             Label printingNote = new Label(
                     "ℹ  Printing costs are automatically recorded as Cash Out on conversion: "
                     + "Tee ₱100 · Tote ₱100 · Pin ₱5");
@@ -156,11 +97,14 @@ public class InventoryView {
                     + "-fx-background-radius:0;-fx-border-color:#D1B3E8;"
                     + "-fx-border-width:0 0 1 0;");
 
+            
+            // stack the toolbar, info bar, and table inside the tab
             VBox productContent = new VBox(0, productToolbar, printingNote, productTable);
             VBox.setVgrow(productTable, Priority.ALWAYS);
             Tab productTab = new Tab("📦  Product Inventory", productContent);
 
-            // ── Base Material Inventory tab (index 1) ─────────────────────────
+            
+// Base Material Inventory Tab (index 1)
             TableView<Item> materialTable = buildMaterialTable();
             materialTable.getItems().setAll(baseMaterials);
 
@@ -174,22 +118,21 @@ public class InventoryView {
 
             tabs.getTabs().addAll(productTab, materialTab);
 
-            // ── Restore active tab ────────────────────────────────────────────
-            // Must be done AFTER adding tabs so the selection model has items.
+            // restore whichever tab was active before the scene rebuilt
+            	// without this, every action would reset the view to tab 0
             if (activeTabIndex >= 0 && activeTabIndex < tabs.getTabs().size()) {
                 tabs.getSelectionModel().select(activeTabIndex);
             }
 
-            // ── Wire tab-change listener ──────────────────────────────────────
-            // Tells the controller which tab is now active so it can persist
-            // the choice across the next scene rebuild.
+            // tell the controller when the user switches tabs so it can store the index
+            	// selectedIndexProperty fires whenever the active tab changes
             tabs.getSelectionModel().selectedIndexProperty().addListener(
                     (obs, oldIdx, newIdx) -> onTabChanged.accept(newIdx.intValue()));
 
             mainContent.getChildren().add(tabs);
 
         } else {
-            // ── Cashier: read-only product table ─────────────────────────────
+            // cashier gets a simple read-only product table with no action buttons
             HBox cashierToolbar = buildCashierToolbar(
                     selectedProductSearch, selectedProductCategory,
                     onProductSearch, onProductFilter);
@@ -200,16 +143,20 @@ public class InventoryView {
         }
 
         root.getChildren().addAll(sidebar, mainContent);
+
         Scene scene = new Scene(root, LoginView.WINDOW_WIDTH, LoginView.WINDOW_HEIGHT);
+        // bind the root box to always match the window size when resized
         root.prefWidthProperty().bind(scene.widthProperty());
         root.prefHeightProperty().bind(scene.heightProperty());
         return scene;
     }
 
-    // ── Header ────────────────────────────────────────────────────────────────
-
+    
+    
+    
+    // this method builds the purple top bar with the back button and screen title
     private static HBox buildHeader(Runnable onBack) {
-        HBox h = new HBox(12);
+        HBox h = new HBox(12); // 12px gap between children
         h.setStyle(Styles.HEADER_BG);
         h.setPadding(new Insets(12, 20, 12, 20));
         h.setAlignment(Pos.CENTER_LEFT);
@@ -217,18 +164,22 @@ public class InventoryView {
         Button back = new Button("← Back");
         back.setStyle("-fx-background-color:rgba(255,255,255,0.2);-fx-text-fill:white;"
                 + "-fx-background-radius:6;-fx-padding:5 12 5 12;-fx-cursor:hand;-fx-font-size:12px;");
-        back.setOnAction(e -> onBack.run());
+        back.setOnAction(e -> onBack.run()); // calls whatever the controller passed as onBack
 
         Label t = new Label("Inventory");
         t.setStyle(Styles.HEADER_TITLE);
         h.getChildren().addAll(back, t);
         return h;
     }
+    
+    
+    
 
-    // ── Manager toolbar: Product tab ──────────────────────────────────────────
-
+    // this method builds manager toolbar for the Product tab
+    	// has: search, category filter, qty sort, edit, delete, convert button
+    	// products are only added by converting base materials
     private static HBox buildManagerProductToolbar(
-            TableView<Item> table,
+            TableView<Item> table,     // reference to the table so buttons can read the selected row
             String selectedSearch,
             String selectedCategory,
             Consumer<String> onSearch,
@@ -236,18 +187,18 @@ public class InventoryView {
             Runnable onQtySort,
             InventoryActionCallback cb) {
 
-        HBox bar = toolbar();
+        HBox bar = toolbar(); // base toolbar HBox with standard padding and style
 
         TextField search = searchField(selectedSearch, onSearch);
-
         ComboBox<String> filter = categoryCombo(selectedCategory, onFilter);
 
         Button sortBtn = new Button("↕ Qty");
         sortBtn.setStyle(Styles.BUTTON_SECONDARY);
         sortBtn.setOnAction(e -> onQtySort.run());
 
-        Region sp = spacer();
+        Region sp = spacer(); // pushes action buttons to the right
 
+        // edit and delete operate on the selected row in the product table
         Button editBtn = new Button("✏  Edit");
         editBtn.setStyle(Styles.BUTTON_SECONDARY);
         editBtn.setOnAction(e -> {
@@ -264,6 +215,7 @@ public class InventoryView {
             else showNoSelectionAlert("product");
         });
 
+        // convert opens a separate screen for producing products from base materials
         Button convertBtn = new Button("🔄  Convert Base Material");
         convertBtn.setStyle(Styles.BUTTON_PRIMARY);
         convertBtn.setOnAction(e -> cb.onConvert());
@@ -272,8 +224,10 @@ public class InventoryView {
         return bar;
     }
 
-    // ── Manager toolbar: Base Materials tab ───────────────────────────────────
-
+    
+    
+	// this method builds the manager toolbar for the Base Material tab
+	    // has: search, category filter, qty sort, add, edit, delete, restock
     private static HBox buildManagerMaterialToolbar(
             TableView<Item> table,
             String selectedSearch,
@@ -284,7 +238,6 @@ public class InventoryView {
             InventoryActionCallback cb) {
 
         HBox bar = toolbar();
-
         TextField search = searchField(selectedSearch, onSearch);
         ComboBox<String> filter = categoryCombo(selectedCategory, onFilter);
 
@@ -314,6 +267,7 @@ public class InventoryView {
             else showNoSelectionAlert("base material");
         });
 
+        // restock is only valid for BaseMaterial rows, so we check instanceof before calling
         Button restockBtn = new Button("📥  Restock");
         restockBtn.setStyle(Styles.BUTTON_PRIMARY);
         restockBtn.setOnAction(e -> {
@@ -326,8 +280,10 @@ public class InventoryView {
         return bar;
     }
 
-    // ── Cashier toolbar ───────────────────────────────────────────────────────
-
+    
+    
+    // this method build the cashier toolbar
+    	// read-only: search and filter only, no action buttons, just a "Read-only view" note
     private static HBox buildCashierToolbar(
             String selectedSearch,
             String selectedCategory,
@@ -339,43 +295,55 @@ public class InventoryView {
                 searchField(selectedSearch, onSearch),
                 categoryCombo(selectedCategory, onFilter),
                 spacer(),
-                labelNote("Read-only view"));
+                labelNote("Read-only view")); // italic label on the right
         return bar;
     }
 
-    // ── Product TableView (Manager) ───────────────────────────────────────────
-
+    
+    
+    // this method build the Product TableView (Manager) 
+	    // columns: Name | Category | Size | Stock Qty | Total Material Cost | Profit % | Selling Price
+	    // low-stock rows are highlighted red and the qty cell goes bold red
     @SuppressWarnings("unchecked")
     private static TableView<Item> buildProductTable() {
         TableView<Item> table = new TableView<>();
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY); // columns fill available width
         table.setStyle("-fx-background-color:white;-fx-border-color:#D1B3E8;");
         table.setPlaceholder(new Label("No products found."));
 
+        // name column
         TableColumn<Item, String> nameCol  = col("Name",  d -> d.getName(), 160);
+
+        // category column (Tee, Tote, Pin)
         TableColumn<Item, String> catCol   = col("Category", d -> d.getCategory(), 70);
+
+        // size column - shows S/M/L for shirts, dash for totes and pins
         TableColumn<Item, String> sizeCol  = col("Size", d -> {
             if (d instanceof Product) {
                 String s = ((Product) d).getSize().name();
-                return s.equals("N_A") ? "—" : s;
+                return s.equals("N_A") ? "—" : s; // N_A means not applicable (totes/pins)
             }
             return "—";
         }, 60);
 
+        // qty column with red highlight if stock is low
         TableColumn<Item, String> qtyCol = col("Stock Qty",
                 d -> String.valueOf(d.getStockQuantity()), 80);
-        qtyCol.setCellFactory(c -> lowStockQtyCell());
+        qtyCol.setCellFactory(c -> lowStockQtyCell()); // custom cell renderer
 
+        // total material cost = sum of all required base material costs per unit
         TableColumn<Item, String> costCol = col("Total Material Cost", d -> {
             if (d instanceof Product) return "₱" + String.format("%.2f", ((Product) d).computeBaseCost());
             return "—";
         }, 140);
 
+        // profit percentage column
         TableColumn<Item, String> profitCol = col("Profit %", d -> {
             if (d instanceof Product) return String.format("%.1f%%", ((Product) d).getProfitPercentage());
             return "—";
         }, 75);
 
+        // selling price = base cost × (1 + profit% / 100), shown in bold purple
         TableColumn<Item, String> priceCol = col("Selling Price", d -> {
             if (d instanceof Product) return "₱" + String.format("%.2f", ((Product) d).computeSellingPrice());
             return "—";
@@ -383,12 +351,16 @@ public class InventoryView {
         priceCol.setCellFactory(c -> boldPurpleCell());
 
         table.getColumns().addAll(nameCol, catCol, sizeCol, qtyCol, costCol, profitCol, priceCol);
-        applyLowStockRowFactory(table);
+        applyLowStockRowFactory(table); // red row background for low-stock items
         return table;
     }
 
-    // ── Cashier Product TableView ─────────────────────────────────────────────
-
+    
+    
+    
+    // this method build the Cashier Product TableView (read-only)
+	    // simpler version: Name | Category | Size | Stock Qty | Price
+	    // no cost or profit columns since cashiers don't need that info
     @SuppressWarnings("unchecked")
     private static TableView<Item> buildCashierProductTable() {
         TableView<Item> table = new TableView<>();
@@ -421,8 +393,12 @@ public class InventoryView {
         return table;
     }
 
-    // ── Base Material TableView ───────────────────────────────────────────────
-
+    
+    
+    
+    // this method build the Base Material TableView
+	    // columns: Name | Category | Description | Stock Qty | Unit Cost | Unit | Status
+	    // status column shows "⚠ LOW STOCK" in red or "✓ OK" in green
     @SuppressWarnings("unchecked")
     private static TableView<Item> buildMaterialTable() {
         TableView<Item> table = new TableView<>();
@@ -434,6 +410,7 @@ public class InventoryView {
                 d -> String.valueOf(d.getStockQuantity()), 80);
         qtyCol.setCellFactory(c -> lowStockQtyCell());
 
+        // status column with custom color based on whether stock is low
         TableColumn<Item, String> statusCol = col("Status",
                 d -> d.isLowStock() ? "⚠ LOW STOCK" : "✓ OK", 90);
         statusCol.setCellFactory(c -> new TableCell<Item, String>() {
@@ -441,6 +418,7 @@ public class InventoryView {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); setStyle(""); return; }
                 setText(v);
+                // red for low stock, green for ok
                 setStyle(v.startsWith("⚠")
                         ? "-fx-text-fill:#C0392B;-fx-font-weight:bold;"
                         : "-fx-text-fill:#27AE60;-fx-font-weight:bold;");
@@ -453,30 +431,39 @@ public class InventoryView {
                 col("Description", d -> d.getItemDescription(),    190),
                 qtyCol,
                 col("Unit Cost",   d -> "₱" + String.format("%.2f", d.getUnitCost()), 90),
+                // unit is a BaseMaterial-specific field so we cast first
                 col("Unit", d -> d instanceof BaseMaterial ? ((BaseMaterial) d).getUnit() : "—", 65),
                 statusCol);
         applyLowStockRowFactory(table);
         return table;
     }
 
-    // ── Cell factories ────────────────────────────────────────────────────────
-
+    
+    
+    // this method build the Custom cell: low stock qty
+	    // makes the qty cell bold red if the item's stock is below the threshold
+	    // called as a cellFactory so it applies to every row in the table
     private static TableCell<Item, String> lowStockQtyCell() {
         return new TableCell<Item, String>() {
             @Override protected void updateItem(String v, boolean empty) {
-                super.updateItem(v, empty);
+                super.updateItem(v, empty); // always call super first in cell overrides
                 if (empty || v == null) { setText(null); setStyle(""); return; }
                 setText(v);
-                Item item = getTableView().getItems().get(getIndex());
+                Item item = getTableView().getItems().get(getIndex()); // get the full Item for this row
                 setStyle(item != null && item.isLowStock()
                         ? "-fx-text-fill:#C0392B;-fx-font-weight:bold;" : "");
             }
         };
     }
 
+    
+    
+    // this method build the Custom cell: bold purple
+    	// used for the selling price column so it stands out
     private static TableCell<Item, String> boldPurpleCell() {
         return new TableCell<Item, String>() {
-            @Override protected void updateItem(String v, boolean empty) {
+            @Override 
+            protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); setStyle(""); return; }
                 setText(v);
@@ -485,6 +472,10 @@ public class InventoryView {
         };
     }
 
+    
+    
+    // this method build the Row factory: low stock row highlight
+    	// makes the entire row background light red if stock is below threshold
     private static void applyLowStockRowFactory(TableView<Item> table) {
         table.setRowFactory(tv -> new TableRow<Item>() {
             @Override protected void updateItem(Item item, boolean empty) {
@@ -495,31 +486,41 @@ public class InventoryView {
         });
     }
 
-    // ── Toolbar helpers ───────────────────────────────────────────────────────
-
+    
+    
+    
+    // this method build the Toolbar base HBox
+    	// reused by all three toolbars — gives consistent padding, spacing, and border
     private static HBox toolbar() {
-        HBox bar = new HBox(10);
+        HBox bar = new HBox(10); // 10px gap between toolbar items
         bar.setPadding(new Insets(10, 16, 8, 16));
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setStyle("-fx-background-color:" + Styles.COLOR_LIGHT_BG + ";"
-                + "-fx-border-color:#D1B3E8;-fx-border-width:0 0 1 0;");
+                + "-fx-border-color:#D1B3E8;-fx-border-width:0 0 1 0;"); // thin bottom border only
         return bar;
     }
 
+    
+    
+    // this method build the Search field
+	    // fires onSearch only when the user presses Enter, not on every keystroke
+	    // this is intentional to avoid rebuilding the scene on every character typed
     private static TextField searchField(String currentValue, Consumer<String> onSearch) {
-        TextField tf = new TextField(currentValue == null ? "" : currentValue);
+        TextField tf = new TextField(currentValue == null ? "" : currentValue); // restore last search text
         tf.setPromptText("Search by name… (press Enter)");
         tf.setStyle(Styles.TEXT_FIELD);
         tf.setPrefWidth(240);
-        tf.setOnAction(e -> onSearch.accept(tf.getText()));
+        tf.setOnAction(e -> onSearch.accept(tf.getText())); // fires only on Enter
         return tf;
     }
 
-    /**
-     * Builds a category ComboBox pre-selected to {@code currentValue}.
-     * Setting the value programmatically does NOT fire the onAction listener,
-     * so this is safe — it only fires when the user makes a choice.
-     */
+    
+    
+    
+    // this method build the Category ComboBox
+	    // pre-selects the previously chosen value so it persists across rebuilds
+	    // setting the value via setValue() does NOT fire the onAction listener
+	    // so this is safe — the callback only fires when the user manually picks something
     private static ComboBox<String> categoryCombo(String currentValue, Consumer<String> onFilter) {
         ComboBox<String> cb = new ComboBox<>();
         cb.getItems().addAll("All", "Tees", "Totes", "Pins");
@@ -530,38 +531,49 @@ public class InventoryView {
         return cb;
     }
 
+    
+    
+    
+    // this method builds the Spacer 
+	    // a Region that grows to fill available horizontal space
+	    // used to push action buttons to the right side of the toolbar
     private static Region spacer() {
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         return sp;
     }
 
+    
+    
+    
+    // this method builds the Italic note label used in the cashier toolbar to show "Read-only view" on the right
     private static Label labelNote(String text) {
         Label l = new Label(text);
         l.setStyle("-fx-font-size:11px;-fx-text-fill:#888;-fx-font-style:italic;");
         return l;
     }
 
-    // ── Column helper ─────────────────────────────────────────────────────────
-
+    
+    
+    
+    // this method creates a TableColumn with a given title, data extractor function, and min width
+    	// the Function<Item, String> extracts the display string from each row's Item object
     private static TableColumn<Item, String> col(
             String title,
             java.util.function.Function<Item, String> extractor,
             double minWidth) {
         TableColumn<Item, String> c = new TableColumn<>(title);
+        // setCellValueFactory tells JavaFX how to get the string value for each cell
         c.setCellValueFactory(data -> new SimpleStringProperty(extractor.apply(data.getValue())));
         c.setMinWidth(minWidth);
         return c;
     }
 
-    // ── Dialogs ───────────────────────────────────────────────────────────────
-
-    /**
-     * Shows the Add / Edit Base Material dialog.
-     *
-     * @param existing Pre-populated values (null for add mode)
-     * @return Filled result or null if cancelled
-     */
+    
+    
+    
+    // this method opens a form dialog for entering base material details
+    	// if existing is null, it's an "Add" dialog; otherwise it pre-fills with existing values
     public static BaseMaterialFormResult showBaseMaterialDialog(BaseMaterial existing) {
         Dialog<BaseMaterialFormResult> dlg = new Dialog<>();
         dlg.setTitle(existing == null ? "Add Base Material" : "Edit Base Material");
@@ -570,12 +582,15 @@ public class InventoryView {
         ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dlg.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
 
+        // GridPane for the form layout (label + field pairs)
+        // Reference on GridPane: https://openjfx.io/javadoc/21/javafx.graphics/javafx/scene/layout/GridPane.html
         GridPane g = new GridPane();
         g.setHgap(10); g.setVgap(10); g.setPadding(new Insets(16));
 
         TextField nameF = new TextField(existing != null ? existing.getName() : "");
         nameF.setPromptText("e.g., Plain White Shirt (S)");
 
+        // category is a ComboBox instead of a free-text field so entries are consistent
         ComboBox<String> catF = new ComboBox<>();
         catF.getItems().addAll("Shirt", "Tote", "Pin");
         catF.setValue(existing != null ? existing.getCategory() : "Shirt");
@@ -590,6 +605,7 @@ public class InventoryView {
         TextField unitF  = new TextField(existing != null ? existing.getUnit() : "piece");
         unitF.setPromptText("e.g., piece");
 
+        // add each label-field pair to the grid — row r increments for each pair
         int r = 0;
         g.add(new Label("Name:"),         0, r); g.add(nameF, 1, r++);
         g.add(new Label("Category:"),     0, r); g.add(catF,  1, r++);
@@ -599,7 +615,10 @@ public class InventoryView {
         g.add(new Label("Unit:"),         0, r); g.add(unitF, 1, r);
 
         dlg.getDialogPane().setContent(g);
+
+        // setResultConverter defines what to return when the user clicks Save vs Cancel
         dlg.setResultConverter(btn -> {
+        	// if Save is clicked, parse the fields and return a result object
             if (btn != save) return null;
             try {
                 String n = nameF.getText().trim();
@@ -608,18 +627,17 @@ public class InventoryView {
                         Double.parseDouble(costF.getText().trim()),
                         Integer.parseInt(qtyF.getText().trim()),
                         unitF.getText().trim().isEmpty() ? "piece" : unitF.getText().trim());
-            } catch (NumberFormatException e) { return null; }
+            } catch (NumberFormatException e) { return null; } // invalid number input
         });
-        return dlg.showAndWait().orElse(null);
+         // if Cancel or invalid input, return null
+        return dlg.showAndWait().orElse(null); // showAndWait blocks until the dialog is closed
     }
 
-    /**
-     * Shows the Edit Product dialog (name and profit % only).
-     * Displays computed selling price live as the manager types.
-     *
-     * @param product Product to edit
-     * @return Filled result or null if cancelled
-     */
+  
+    
+    
+    // this method only allows editing the name and profit percentage of an existing product
+    	// the selling price preview updates live as the manager types the profit %
     public static ProductEditResult showProductEditDialog(Product product) {
         Dialog<ProductEditResult> dlg = new Dialog<>();
         dlg.setTitle("Edit Product");
@@ -635,6 +653,7 @@ public class InventoryView {
         TextField profitF = new TextField(String.valueOf(product.getProfitPercentage()));
         profitF.setPromptText("e.g., 250.0");
 
+        // live preview label: shows the computed selling price as manager types profit %
         Label computedLabel = new Label();
         computedLabel.setStyle("-fx-font-size:11px;-fx-text-fill:#888;");
         Runnable update = () -> {
@@ -644,8 +663,10 @@ public class InventoryView {
                 computedLabel.setText("→ Selling price: ₱" + String.format("%.2f", price));
             } catch (NumberFormatException ignored) { computedLabel.setText(""); }
         };
+        
+        // addListener fires on every keystroke in the profit field        
         profitF.textProperty().addListener((o, ov, nv) -> update.run());
-        update.run();
+        update.run(); // run once immediately to show current value
 
         int r = 0;
         g.add(new Label("Name:"),     0, r); g.add(nameF,         1, r++);
@@ -663,8 +684,9 @@ public class InventoryView {
         return dlg.showAndWait().orElse(null);
     }
 
-    // ── Alert helper ──────────────────────────────────────────────────────────
-
+    
+    
+   // this method shows when the manager clicks Edit/Delete/Restock without selecting a row first
     private static void showNoSelectionAlert(String type) {
         Alert a = new Alert(Alert.AlertType.WARNING,
                 "Please select a " + type + " row first.", ButtonType.OK);
@@ -672,9 +694,12 @@ public class InventoryView {
         a.showAndWait();
     }
 
-    // ── Result data classes ───────────────────────────────────────────────────
-
-    /** Data returned by the Add / Edit Base Material dialog. */
+    
+    
+    
+    // this method builds the Result class: Add/Edit Base Material dialog
+	    // simple data holder returned by showBaseMaterialDialog()
+	    // the controller reads these fields to create or update a BaseMaterial
     public static class BaseMaterialFormResult {
         public final String name, category, description, unit;
         public final double unitCost;
@@ -685,8 +710,10 @@ public class InventoryView {
             this.unitCost = unitCost; this.stockQuantity = stockQuantity; this.unit = unit;
         }
     }
+    
+    
 
-    /** Data returned by the Edit Product dialog. */
+   // this method holds just the name and profit % since those are the only editable product fields here
     public static class ProductEditResult {
         public final String name;
         public final double profitPercentage;
@@ -695,7 +722,10 @@ public class InventoryView {
         }
     }
 
-    /** Alias for backward compatibility. */
+    
+    
+    // Alias for backward compatibility
+    	// kept so any code that still references InventoryFormResult doesn't break
     public static class InventoryFormResult extends BaseMaterialFormResult {
         public InventoryFormResult(String name, String category, String description,
                                     double unitCost, int stockQuantity, String unit) {
@@ -703,3 +733,16 @@ public class InventoryView {
         }
     }
 }
+
+
+
+
+//Reference on interfaces as callbacks: https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+//Reference on ChangeListener: https://openjfx.io/javadoc/21/javafx.base/javafx/beans/value/ChangeListener.html
+//Reference on TableCell: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TableCell.html
+//Reference on setRowFactory: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TableView.html#setRowFactory(javafx.util.Callback)
+// Reference on ComboBox: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/ComboBox.html
+// Reference on Priority.ALWAYS: https://openjfx.io/javadoc/21/javafx.graphics/javafx/scene/layout/Priority.html
+// Reference on TableColumn: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TableColumn.html
+// Reference on Dialog: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/Dialog.html
+// Reference on textProperty: https://openjfx.io/javadoc/21/javafx.controls/javafx/scene/control/TextInputControl.html#textProperty()
