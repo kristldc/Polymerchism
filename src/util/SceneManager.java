@@ -57,7 +57,7 @@ public class SceneManager {
 
         // attach the global selection stylesheet to every scene so table row selection
         // colors apply consistently across all screens without needing per-table row factories
-        String selectionCss = new File("src/assets/images/").toURI().toString();
+        String selectionCss = new File("src/assets/selection.css").toURI().toString();
         if (!newScene.getStylesheets().contains(selectionCss)) {
             newScene.getStylesheets().add(selectionCss);
         }
