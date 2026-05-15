@@ -1,4 +1,4 @@
-# FORMAT: txnId|timestamp|type|amount|description|orderId|runningBalance
+# txnId|timestamp|type|amount|description|orderId|runningBalance
 TXN-001|2026-05-14T03:53:14|CONVERSION|4000.00|Convert: 20× Abstraction Tee (S) (materials ₱2000.00 + printing ₱2000.00)|null|-4000.00
 TXN-002|2026-05-14T03:53:51|SALE|2572.50|Sale – Order #ORD-002 by Juan Dela Cruz|ORD-002|-1427.50
 TXN-003|2026-05-14T03:54:12|SALE|3888.47|Sale – Order #ORD-003 by Juan Dela Cruz|ORD-003|2460.97
@@ -8,3 +8,6 @@ TXN-006|2026-05-14T04:00:40|CONVERSION|200.00|Convert: 1× Abstraction Tee (L) (
 TXN-007|2026-05-14T04:00:44|CONVERSION|2000.00|Convert: 10× Abstraction Tee (L) (materials ₱1000.00 + printing ₱1000.00)|null|-4939.04
 TXN-008|2026-05-14T04:00:59|RESTOCK|50000.00|Restock: 500× Plain White Shirt (S) @ ₱100.00 each|null|-54939.04
 TXN-009|2026-05-14T04:22:47|SALE|1128.79|Sale – Order #ORD-006 by Juan Dela Cruz|ORD-006|-53810.25
+TXN-010|2026-05-15T01:14:30|CONVERSION|200.00|Convert: 1× Abstraction Tee (M) (materials ₱100.00 + printing ₱100.00)|null|-54010.25
+TXN-011|2026-05-15T01:14:46|CONVERSION|1000.00|Convert: 5× Abstraction Tee (M) (materials ₱500.00 + printing ₱500.00)|null|-55010.25
+TXN-012|2026-05-15T09:26:38|SALE|1102.50|Sale – Order #ORD-007 by Juan Dela Cruz|ORD-007|-53907.75

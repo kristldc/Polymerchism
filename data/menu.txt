@@ -1,7 +1,7 @@
-# FORMAT: productId|name|category|description|stockQty|theme|productType|size|imagePath|isAvailable|profitPct|mat1Id:qty,...
+# productId|name|category|description|stockQty|theme|productType|size|imagePath|isAvailable|profitPct|mat1Id:qty,...
 PRD-001|Abstraction Tee (S)|Tee|Abstraction themed t-shirt (small)|5|Abstraction|SHIRT|SMALL|src/assets/images/abstractiontee.png|true|250.0|MAT-S01:1
-PRD-002|Abstraction Tee (M)|Tee|Abstraction themed t-shirt (medium)|1|Abstraction|SHIRT|MEDIUM|src/assets/images/abstractiontee.png|true|250.0|MAT-S02:1
-PRD-003|Abstraction Tee (L)|Tee|Abstraction themed t-shirt (large)|5|Abstraction|SHIRT|LARGE|src/assets/images/abstractiontee.png|true|250.0|MAT-S03:1
+PRD-002|Abstraction Tee (M)|Tee|Abstraction themed t-shirt (medium)|5|Abstraction|SHIRT|MEDIUM|src/assets/images/abstractiontee.png|true|250.0|MAT-S02:1
+PRD-003|Abstraction Tee (L)|Tee|Abstraction themed t-shirt (large)|4|Abstraction|SHIRT|LARGE|src/assets/images/abstractiontee.png|true|250.0|MAT-S03:1
 PRD-004|Abstraction Tote|Tote|Abstraction themed tote bag|5|Abstraction|TOTE_BAG|N_A|src/assets/images/abstractiontote.png|true|182.0|MAT-T01:1
 PRD-005|Abstraction Pin|Pin|Abstraction themed button pin|10|Abstraction|PIN|N_A|src/assets/images/abstractionpin.png|true|213.0|MAT-P01:1
 PRD-006|Encapsulation Tee (S)|Tee|Encapsulation themed t-shirt (small)|5|Encapsulation|SHIRT|SMALL|src/assets/images/encaptee.png|true|250.0|MAT-S04:1

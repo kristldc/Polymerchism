@@ -9,5 +9,5 @@ package model.menu;
 public enum ProductType {
     SHIRT,
     TOTE_BAG,
-    PIN
+    PIN;
 }

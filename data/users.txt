@@ -1,4 +1,4 @@
-# FORMAT: userId|username|password|displayName|role
+# userId|username|password|displayName|role
 USR-001|manager|manager123|Admin Manager|MANAGER
 USR-002|cashier|cashier123|Juan Dela Cruz|CASHIER
 USR-003|Kristelle|123|KDC|CASHIER

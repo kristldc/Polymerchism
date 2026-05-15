@@ -2,6 +2,7 @@ package util;
 
 import model.inventory.BaseMaterial;
 import model.inventory.Item;
+import model.inventory.MaterialRequirement;
 import model.menu.ItemSize;
 import model.menu.Product;
 import model.menu.ProductType;
@@ -12,7 +13,6 @@ import model.sales.TransactionType;
 import model.user.Cashier;
 import model.user.Manager;
 import model.user.User;
-import model.inventory.MaterialRequirement;
 
 import java.io.*;
 import java.net.URISyntaxException;
@@ -21,31 +21,26 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * Handles saving and loading of all application data to/from plain text files.
+/*
+ * Saves and loads all app data to/from plain text files in the data/ folder.
  *
- * File layout (relative to the project root, not the Eclipse bin/ folder):
- *   data/users.txt         – User accounts
- *   data/inventory.txt     – Base materials
- *   data/menu.txt          – Menu products with material links
- *   data/orders.txt        – Completed order headers
- *   data/order_entries.txt – Order line items
- *   data/transactions.txt  – Cash transaction log
+ * Each data type (users, inventory, menu, orders, transactions) gets its own .txt file.
+ * Every file uses pipe characters ( | ) to separate fields, one record per line.
+ * Lines that start with '#' are comments, written as headers so the files
+ * are human-readable, and skipped automatically when loading.
  *
- * Eclipse launches with the working directory set to the project root, so
- * "data/" is resolved correctly at runtime. As a safety net, this class also
- * checks a path relative to the JAR/class location.
- *
- * Lines starting with '#' are treated as comments and ignored on load.
+ * Reading -> readRows() opens the file with a BufferedReader, skips blank/comment lines,
+ *             splits each line on '|', and returns a list of String arrays.
+ * Writing -> writer() opens the file with a PrintWriter (backed by a BufferedWriter)
+ *             and overwrites the file from scratch on every save.
  */
 public class PersistenceHandler {
-
     private static final DateTimeFormatter DT_FMT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
-    // Data directory resolved once per instance (avoids repeated path lookups)
-    private final String dataDir;
+    private final AppSystem system; //access to all memory data
 
+    //absolute paths to each data file
     private final String USERS_FILE;
     private final String INVENTORY_FILE;
     private final String MENU_FILE;
@@ -53,55 +48,22 @@ public class PersistenceHandler {
     private final String ENTRIES_FILE;
     private final String TXNS_FILE;
 
-    private final AppSystem system;
-
-    public PersistenceHandler(AppSystem system) {
-        this.system  = system;
-        this.dataDir = resolveDataDir();
-
-        USERS_FILE      = dataDir + "users.txt";
-        INVENTORY_FILE  = dataDir + "inventory.txt";
-        MENU_FILE       = dataDir + "menu.txt";
-        ORDERS_FILE     = dataDir + "orders.txt";
-        ENTRIES_FILE    = dataDir + "order_entries.txt";
-        TXNS_FILE       = dataDir + "transactions.txt";
-
-        ensureDataDir();
-    }
-
     /**
-     * Resolves the data directory path.
-     *
-     * Strategy:
-     * 1. Try the working directory ("data/" next to the Eclipse project root).
-     * 2. Fall back to a "data/" folder next to the running JAR/class files.
-     *
-     * @return Path string ending with the OS file separator, e.g. "data/"
+     * CONSTRUCTOR
      */
-    private String resolveDataDir() {
-        // Primary: working directory (Eclipse run config sets this to project root)
-        File cwd = new File("data");
-        if (cwd.exists() || !new File("data").getAbsoluteFile().getParentFile().getName().equals("bin")) {
-            return "data" + File.separator;
-        }
-        // Fallback: locate relative to the class file (handles some IDE configs)
-        try {
-            Path jar = Paths.get(
-                    PersistenceHandler.class.getProtectionDomain()
-                            .getCodeSource().getLocation().toURI());
-            Path projectRoot = jar.getParent(); // bin/ → project root
-            if (projectRoot.getFileName().toString().equalsIgnoreCase("bin")) {
-                projectRoot = projectRoot.getParent();
-            }
-            return projectRoot.resolve("data").toString() + File.separator;
-        } catch (URISyntaxException e) {
-            return "data" + File.separator;
-        }
+    public PersistenceHandler(AppSystem system) {
+        this.system = system;
+        String dir  = resolveDataDir(); //figures out where the data/ folder should live
+        USERS_FILE = dir + "users.txt";
+        INVENTORY_FILE = dir + "inventory.txt";
+        MENU_FILE = dir + "menu.txt";
+        ORDERS_FILE = dir + "orders.txt";
+        ENTRIES_FILE = dir + "order_entries.txt";
+        TXNS_FILE = dir + "transactions.txt";
+        ensureDataDir(dir); //creates the data/ folder if it doesn't exist yet
     }
 
-    // ── Save All ──────────────────────────────────────────────────────────────
-
-    /** Saves all application state to the data/ text files. */
+    //SAVE/LOAD ALL
     public void saveAll() {
         saveUsers();
         saveInventory();
@@ -110,389 +72,416 @@ public class PersistenceHandler {
         saveTransactions();
     }
 
-    // ── Load All ──────────────────────────────────────────────────────────────
-
-    /**
-     * Loads all data from text files into the system.
-     * Inventory (base materials) loads before menu so that product→material
-     * references can be wired correctly.
-     *
-     * @return true if all files loaded without critical errors
-     */
+    //returns true if every file loaded successfully with some data, false if no files yet
     public boolean loadAll() {
-        boolean ok = true;
-        ok &= loadUsers();
-        ok &= loadInventory();   // base materials first
-        ok &= loadMenu();        // products reference base materials
-        ok &= loadTransactions();
+        boolean ok = loadUsers();
+        ok &= loadInventory();
+        ok &= loadMenu();
+        ok &= loadTransactions(); //must load before orders so the cash balance is restored first
         ok &= loadOrders();
         return ok;
     }
 
-    // ── Users ─────────────────────────────────────────────────────────────────
-
-    /** FORMAT: userId|username|password|displayName|role */
+    //USERS SAVE/LOAD
+    //file format: userId|username|password|displayName|role
     public void saveUsers() {
-        try (PrintWriter pw = writer(USERS_FILE)) {
-            pw.println("# FORMAT: userId|username|password|displayName|role");
-            for (User u : system.getUsers()) {
+        try (PrintWriter pw = writer(USERS_FILE)) { //used PrintWriter for ease of formatting 
+            pw.println("# userId|username|password|displayName|role"); //comment in file for readability
+            for (User u : system.getUsers()) //writes all users in system as string in file
                 pw.printf("%s|%s|%s|%s|%s%n",
                         u.getUserId(), u.getUsername(), u.getPassword(),
                         u.getDisplayName(), u.getRole().name());
-            }
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save users: " + e.getMessage());
+            saveError("users", e); //prints system warning
         }
     }
 
     public boolean loadUsers() {
         List<String[]> rows = readRows(USERS_FILE);
-        if (rows == null) return false;
-        system.getUsers().clear();
-        for (String[] p : rows) {
-            if (p.length < 5) continue;
-            String id = p[0], username = p[1], password = p[2], display = p[3], role = p[4].trim();
-            if (role.equals("MANAGER")) {
-                system.getUsers().add(new Manager(id, username, password, display));
-            } else {
-                system.getUsers().add(new Cashier(id, username, password, display));
-            }
+        if (rows == null) return false; //file doesn't exist yet
+
+        system.getUsers().clear(); //wipe current list before reloading
+
+        for (String[] r : rows) {
+            if (r.length < 5) continue; //skip any malformed lines
+            //r[4] is the role, create right subclass based on it
+            User u = r[4].trim().equals("MANAGER")
+                    ? new Manager(r[0], r[1], r[2], r[3])
+                    : new Cashier(r[0], r[1], r[2], r[3]);
+            system.getUsers().add(u);
         }
-        return !system.getUsers().isEmpty();
+        return !system.getUsers().isEmpty(); //returns true if at least one user was loaded, otherwise false
     }
 
-    // ── Inventory (Base Materials only) ───────────────────────────────────────
-
-    /** FORMAT: itemId|BASE|name|category|description|unitCost|stockQuantity|unit */
+    //INVENTORY SAVE/LOAD
+    //only base materials saved/loaded
+    //file format: itemId|BASE|name|category|description|unitCost|stockQuantity|unit
+    //BASE distinguishes base materials from products
     public void saveInventory() {
-        try (PrintWriter pw = writer(INVENTORY_FILE)) {
-            pw.println("# FORMAT: itemId|BASE|name|category|description|unitCost|stockQuantity|unit");
+        try (PrintWriter pw = writer(INVENTORY_FILE)) { //used PrintWriter for ease of formatting 
+            pw.println("# itemId|BASE|name|category|description|unitCost|stockQuantity|unit"); 
             for (Item item : system.getInventory().getAllItems()) {
-                if (item instanceof BaseMaterial) {
-                    BaseMaterial m = (BaseMaterial) item;
-                    pw.printf("%s|BASE|%s|%s|%s|%.2f|%d|%s%n",
-                            m.getItemId(), m.getName(), m.getCategory(),
-                            m.getItemDescription(), m.getUnitCost(),
-                            m.getStockQuantity(), m.getUnit());
-                }
+                if (!(item instanceof BaseMaterial)) continue; //skip products, they r saved in menu.txt
+                BaseMaterial m = (BaseMaterial) item;
+                pw.printf("%s|BASE|%s|%s|%s|%.2f|%d|%s%n",
+                        m.getItemId(), m.getName(), m.getCategory(),
+                        m.getItemDescription(), m.getUnitCost(),
+                        m.getStockQuantity(), m.getUnit());
             }
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save inventory: " + e.getMessage());
+            saveError("inventory", e); //prints system warning
         }
     }
 
     public boolean loadInventory() {
         List<String[]> rows = readRows(INVENTORY_FILE);
-        if (rows == null) return false;
-        system.getInventory().getAllItems().removeIf(i -> i instanceof BaseMaterial);
-        for (String[] p : rows) {
-            if (p.length < 8 || !p[1].equals("BASE")) continue;
+        if (rows == null) return false; //file doesn't exist yet
+
+        //removes existing base materials so no duplicates after reload
+        ArrayList<Item> items = system.getInventory().getAllItems();
+        Iterator<Item> iterator = items.iterator();
+        
+        while(iterator.hasNext()) {
+        	Item i = iterator.next();
+        	
+        	if(i instanceof BaseMaterial) {
+        		iterator.remove();
+        	}
+        }
+        
+        for (String[] r : rows) {
+            if (r.length < 8 || !r[1].equals("BASE")) continue; //skip malformed and rows without the BASE tag
             try {
-                BaseMaterial m = new BaseMaterial(
-                        p[0], p[2], p[3], p[4],
-                        Double.parseDouble(p[5]),
-                        Integer.parseInt(p[6]),
-                        p[7]);
-                system.getInventory().addItem(m);
+                system.getInventory().addItem(new BaseMaterial(
+                        r[0], r[2], r[3], r[4],
+                        Double.parseDouble(r[5]),
+                        Integer.parseInt(r[6]),    
+                        r[7]));                    
             } catch (NumberFormatException e) {
-                System.err.println("[PersistenceHandler] Skipping bad inventory row: "
-                        + Arrays.toString(p));
+                skipRow("inventory", r); //log and skip rows with bad numbers
             }
         }
+        
         return true;
     }
 
-    // ── Menu (Products) ───────────────────────────────────────────────────────
-
-    /**
-     * FORMAT:
-     *   productId|name|category|description|stockQty|theme|productType|size|
-     *   imagePath|isAvailable|profitPct|mat1Id:qty,mat2Id:qty,...
-     */
+    //MENU SAVE/LOAD
+    //products saved/loaded
+    //file format: productId|name|category|description|stockQty|theme|productType|size
+    				//|imagePath|isAvailable|profitPct|mat1Id:qty,mat2Id:qty,...
     public void saveMenu() {
-        try (PrintWriter pw = writer(MENU_FILE)) {
-            pw.println("# FORMAT: productId|name|category|description|stockQty|theme|productType|size"
-                    + "|imagePath|isAvailable|profitPct|mat1Id:qty,...");
-            for (Product p : system.getMenu().getAllProducts()) {
-                StringBuilder mats = new StringBuilder();
-                for (MaterialRequirement r : p.getMaterialsNeeded()) {
-                    if (mats.length() > 0) mats.append(",");
-                    mats.append(r.getBaseMaterial().getItemId())
-                        .append(":")
-                        .append(r.getRequiredQuantity());
-                }
+        try (PrintWriter pw = writer(MENU_FILE)) { //used PrintWriter for ease of formatting
+            pw.println("# productId|name|category|description|stockQty|theme|productType|size"
+                     + "|imagePath|isAvailable|profitPct|mat1Id:qty,...");
+            for (Product p : system.getMenu().getAllProducts())
                 pw.printf("%s|%s|%s|%s|%d|%s|%s|%s|%s|%b|%.1f|%s%n",
                         p.getItemId(), p.getName(), p.getCategory(), p.getItemDescription(),
                         p.getStockQuantity(), p.getTheme(),
                         p.getProductType().name(), p.getSize().name(),
                         p.getImagePath(), p.isAvailable(), p.getProfitPercentage(),
-                        mats.toString());
-            }
+                        buildMaterialsString(p)); //serialize material reqs
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save menu: " + e.getMessage());
+            saveError("menu", e); //prints system warning
         }
     }
 
     public boolean loadMenu() {
         List<String[]> rows = readRows(MENU_FILE);
-        if (rows == null) return false;
-        system.getMenu().getAllProducts().clear();
-        system.getInventory().getAllItems().removeIf(i -> i instanceof Product);
-        for (String[] p : rows) {
-            if (p.length < 12) continue;
+        if (rows == null) return false; //file doesn't exist yet
+
+        system.getMenu().getAllProducts().clear(); //clear menu before reloading
+
+        //removes existing products in inventory
+        ArrayList<Item> items = system.getInventory().getAllItems();
+        Iterator<Item> iterator = items.iterator();
+        
+        while(iterator.hasNext()) {
+        	Item i = iterator.next();
+        	
+        	if(i instanceof Product) {
+        		iterator.remove();
+        	}
+        }
+        
+        for (String[] r : rows) {
+            if (r.length < 12) continue; //skip any malformed lines
             try {
                 Product prod = new Product(
-                        p[0], p[1], p[2], p[3],
-                        Integer.parseInt(p[4]),
-                        p[5],
-                        ProductType.valueOf(p[6]),
-                        ItemSize.valueOf(p[7]),
-                        p[8],
-                        Boolean.parseBoolean(p[9]),
-                        Double.parseDouble(p[10]));
-                // Wire material requirements
-                if (!p[11].isBlank()) {
-                    for (String matEntry : p[11].split(",")) {
-                        String[] parts = matEntry.split(":");
-                        if (parts.length != 2) continue;
-                        Item mat = system.getInventory().findById(parts[0]);
-                        if (mat instanceof BaseMaterial) {
-                            prod.addMaterialRequirement(
-                                    new MaterialRequirement((BaseMaterial) mat,
-                                            Integer.parseInt(parts[1])));
-                        }
-                    }
-                }
-                system.getMenu().addMenuItem(prod);
-                system.getInventory().addItem(prod);
+                        r[0], r[1], r[2], r[3],
+                        Integer.parseInt(r[4]),         
+                        r[5],                           
+                        ProductType.valueOf(r[6]),      
+                        ItemSize.valueOf(r[7]),         
+                        r[8],                           
+                        Boolean.parseBoolean(r[9]),     
+                        Double.parseDouble(r[10]));     
+                wireMaterials(prod, r[11]); //attach parsed material requirements
+                system.getMenu().addMenuItem(prod); //add to menu
+                system.getInventory().addItem(prod); //add to inventory
             } catch (Exception e) {
-                System.err.println("[PersistenceHandler] Skipping bad menu row: "
-                        + Arrays.toString(p));
+                skipRow("menu", r); 
             }
         }
-        return !system.getMenu().getAllProducts().isEmpty();
+        return !system.getMenu().getAllProducts().isEmpty(); //returns true if at least one user was loaded, otherwise false
     }
 
-    // ── Transactions ──────────────────────────────────────────────────────────
-
-    /** FORMAT: txnId|timestamp|type|amount|description|orderId|runningBalance */
+    //TRANSACTIONS SAVE/LOAD
+    //file format: txnId|timestamp|type|amount|description|orderId|runningBalance
+    //runningBalance is the cumulative cash balance after the transaction
+    //last line's balance restored as current cash balance on load
     public void saveTransactions() {
-        try (PrintWriter pw = writer(TXNS_FILE)) {
-            pw.println("# FORMAT: txnId|timestamp|type|amount|description|orderId|runningBalance");
-            for (Transaction t : system.getTransactions()) {
+        try (PrintWriter pw = writer(TXNS_FILE)) { //used PrintWriter for ease of formatting
+            pw.println("# txnId|timestamp|type|amount|description|orderId|runningBalance");
+            for (Transaction t : system.getTransactions())
                 pw.printf("%s|%s|%s|%.2f|%s|%s|%.2f%n",
                         t.getTransactionId(),
                         t.getTimestamp().format(DT_FMT),
                         t.getType().name(),
                         t.getAmount(),
-                        t.getDescription().replace("|", "/"),
+                        t.getDescription().replace("|", "/"), //pipe chars in descriptions would break parsing
                         t.getOrderId() == null ? "null" : t.getOrderId(),
                         t.getRunningBalance());
-            }
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save transactions: " + e.getMessage());
+            saveError("transactions", e); //prints system warning
         }
     }
 
     public boolean loadTransactions() {
         List<String[]> rows = readRows(TXNS_FILE);
-        if (rows == null) return true;   // empty file is not an error
+        if (rows == null) return true; //no file ok, just means no transaction history
+
         system.getTransactions().clear();
         double lastBalance = 0;
-        for (String[] p : rows) {
-            if (p.length < 7) continue;
+
+        for (String[] r : rows) {
+            if (r.length < 7) continue;
             try {
                 Transaction t = new Transaction(
-                        p[0],
-                        LocalDateTime.parse(p[1], DT_FMT),
-                        TransactionType.valueOf(p[2]),
-                        Double.parseDouble(p[3]),
-                        p[4],
-                        p[5].equals("null") ? null : p[5],
-                        Double.parseDouble(p[6]));
+                        r[0],
+                        LocalDateTime.parse(r[1], DT_FMT),
+                        TransactionType.valueOf(r[2]),
+                        Double.parseDouble(r[3]),
+                        r[4],                    
+                        r[5].equals("null") ? null : r[5],
+                        Double.parseDouble(r[6])); 
                 system.getTransactions().add(t);
-                lastBalance = t.getRunningBalance();
+                lastBalance = t.getRunningBalance(); //keep updating so we end up with the final balance
             } catch (Exception e) {
-                System.err.println("[PersistenceHandler] Skipping bad transaction row: "
-                        + Arrays.toString(p));
+                skipRow("transaction", r);
             }
         }
+        
+        //restore cash balance to lastBalance
         system.setCurrentCashBalance(lastBalance);
         return true;
     }
 
-    // ── Orders ────────────────────────────────────────────────────────────────
-
-    /** FORMAT: orderId|timestamp|cashierUserId|totalAmount|amountTendered|changeGiven */
+    //ORDERS SAVE/LOAD
+    //orders store across 2 file: orders.txt and order_entries.txt
+    //orders.txt file format: orderId|timestamp|cashierUserId|totalAmount|amountTendered|changeGiven
+    	//one line per order
+    //order_entries.txt file format: orderId|productId|quantity|unitPrice
+    	//one line per product inside an order
+    //linked by orderId. loading has two passes: 
+    	//(1) read orders.txt and builds order object for each row 
+    	//(2) read order_entries.txt and attaches each entry to its parent Order
     public void saveOrders() {
-        try (PrintWriter pw = writer(ORDERS_FILE)) {
-            pw.println("# FORMAT: orderId|timestamp|cashierUserId|totalAmount|amountTendered|changeGiven");
-            for (Order o : system.getOrders()) {
+        try (PrintWriter pw = writer(ORDERS_FILE)) { //used PrintWriter for ease of formatting
+            pw.println("# orderId|timestamp|cashierUserId|totalAmount|amountTendered|changeGiven");
+            for (Order o : system.getOrders())
                 pw.printf("%s|%s|%s|%.2f|%.2f|%.2f%n",
-                        o.getOrderId(),
-                        o.getTimestamp().format(DT_FMT),
-                        o.getCashier().getUserId(),
-                        o.computeTotal(),
-                        o.getAmountTendered(),
-                        o.getChangeGiven());
-            }
+                        o.getOrderId(), o.getTimestamp().format(DT_FMT),
+                        o.getCashier().getUserId(), o.computeTotal(),
+                        o.getAmountTendered(), o.getChangeGiven());
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save orders: " + e.getMessage());
+            saveError("orders", e); //prints system warning
         }
-        // Save order entries (line items)
-        try (PrintWriter pw = writer(ENTRIES_FILE)) {
-            pw.println("# FORMAT: orderId|productId|quantity|unitPrice");
-            for (Order o : system.getOrders()) {
-                for (OrderEntry e : o.getOrderEntries()) {
+
+        try (PrintWriter pw = writer(ENTRIES_FILE)) { //write individual line items for every order
+            pw.println("# orderId|productId|quantity|unitPrice");
+            for (Order o : system.getOrders())
+                for (OrderEntry e : o.getOrderEntries())
                     pw.printf("%s|%s|%d|%.2f%n",
-                            o.getOrderId(),
-                            e.getProduct().getItemId(),
-                            e.getQuantity(),
-                            e.getUnitPrice());
-                }
-            }
+                            o.getOrderId(), e.getProduct().getItemId(),
+                            e.getQuantity(), e.getUnitPrice());
         } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Failed to save order entries: " + e.getMessage());
+            saveError("order entries", e); //prints system warning
         }
     }
 
-    /**
-     * Loads completed orders from orders.txt and order_entries.txt.
-     *
-     * Each order header is restored with its ID, timestamp, and cashier.
-     * Line items are then re-linked to the in-memory product objects using
-     * the product ID stored in order_entries.txt.  If a product ID is no
-     * longer in the menu (e.g. deleted since the order was placed) the line
-     * item is silently skipped — the order header is still kept for the
-     * dashboard top-seller calculation.
-     *
-     * The tendered/change amounts are restored from the orders file so the
-     * receipt history is fully accurate.
-     */
     public boolean loadOrders() {
-        // ── Load order headers ────────────────────────────────────────────────
         List<String[]> headerRows = readRows(ORDERS_FILE);
-        if (headerRows == null) return true;   // no file yet — not an error
+        if (headerRows == null) return true; //no file ok, just means no orders
 
-        java.util.Map<String, Order> orderMap = new java.util.LinkedHashMap<>();
-        for (String[] p : headerRows) {
-            if (p.length < 6) continue;
+        //orderMap used for easier Order lookup with its ID when attaching line items in pass 2
+        Map<String, Order>  orderMap  = new LinkedHashMap<>(); //LinkedHashMap preserves insertion order
+        //tenderMap holds amountTendered separately because order needs entries before it accepts tender
+        Map<String, Double> tenderMap = new HashMap<>();
+
+        //pass 1: build Order containers from orders.txt (no line items yet)
+        for (String[] r : headerRows) {
+            if (r.length < 6) continue; //skip malformed lines
             try {
-                String orderId      = p[0];
-                LocalDateTime ts    = LocalDateTime.parse(p[1], DT_FMT);
-                String cashierUserId = p[2];
-                double tendered     = Double.parseDouble(p[4]);
-
-                // Find the cashier user object
-                model.user.Cashier cashier = null;
-                for (model.user.User u : system.getUsers()) {
-                    if (u.getUserId().equals(cashierUserId) && u instanceof model.user.Cashier) {
-                        cashier = (model.user.Cashier) u;
-                        break;
-                    }
-                }
-                // If cashier was deleted, use a placeholder so the order still loads
-                if (cashier == null) {
-                    cashier = new model.user.Cashier(cashierUserId, "deleted", "", "(Deleted User)");
-                }
-
-                Order order = new Order(orderId, ts, cashier);
-                orderMap.put(orderId, order);
-                tenderMap.put(orderId, tendered);
+                String orderId = r[0];
+                orderMap.put(orderId, new Order(orderId, LocalDateTime.parse(r[1], DT_FMT), findCashier(r[2])));
+                tenderMap.put(orderId, Double.parseDouble(r[4])); //save tender for later
             } catch (Exception e) {
-                System.err.println("[PersistenceHandler] Skipping bad order row: "
-                        + java.util.Arrays.toString(p));
+                skipRow("order", r);
             }
         }
 
-        // ── Load line items ───────────────────────────────────────────────────
+        //pass 2: attach line items from order_entries.txt to their parent orders
         List<String[]> entryRows = readRows(ENTRIES_FILE);
         if (entryRows != null) {
-            for (String[] p : entryRows) {
-                if (p.length < 4) continue;
+            for (String[] r : entryRows) {
+                if (r.length < 4) continue; //skip malformed lines
                 try {
-                    String orderId   = p[0];
-                    String productId = p[1];
-                    int    qty       = Integer.parseInt(p[2]);
-                    double unitPrice = Double.parseDouble(p[3]);
-
-                    Order order = orderMap.get(orderId);
-                    if (order == null) continue;
-
-                    model.inventory.Item item = system.getInventory().findById(productId);
-                    if (item instanceof model.menu.Product) {
-                        order.addEntry(new OrderEntry((model.menu.Product) item, qty, unitPrice));
-                    }
+                    Order order = orderMap.get(r[0]); //find the parent order by orderId
+                    if (order == null) continue; //skip orphan entry, parent order wasn't saved correctly
+                    Item item = system.getInventory().findById(r[1]);
+                    if (item instanceof Product)
+                        order.addEntry(new OrderEntry((Product) item,
+                                Integer.parseInt(r[2]),    
+                                Double.parseDouble(r[3]))); 
                 } catch (Exception e) {
-                    System.err.println("[PersistenceHandler] Skipping bad entry row: "
-                            + java.util.Arrays.toString(p));
+                    skipRow("order entry", r);
                 }
             }
         }
 
-        // ── Wire tendered amounts and commit to system ────────────────────────
+        //after attaching entries, tender can be set
+        //order can be put to the system 
         system.getOrders().clear();
+        
         for (Order order : orderMap.values()) {
             Double tendered = tenderMap.get(order.getOrderId());
-            if (tendered != null && !order.getOrderEntries().isEmpty()) {
-                try {
-                    order.setAmountTendered(tendered);
-                } catch (Exception ignored) {
-                    // tendered < total can happen if product costs changed; skip
-                }
+            if (tendered != null && !order.getOrderEntries().isEmpty()) { //tendered shouldn't be nut and order entries shouldn't be empty
+                try { order.setAmountTendered(tendered); } catch (Exception ignored) {} //if error occurs catch it with ignore Exception
             }
-            system.getOrders().add(order);
+            system.getOrders().add(order); //add order
         }
-        tenderMap.clear();
-        return true;
+        
+        return true; //return true success in loading
     }
 
-    /** Temporary storage for tendered amounts during loadOrders(). */
-    private final java.util.Map<String, Double> tenderMap = new java.util.HashMap<>();
+    //PRIVATE HELPERS
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    //looks up cashier by user ID. if user was deleted since order was placed,
+    //placeholder cashier is returned
+    private Cashier findCashier(String userId) {
+        for (User u : system.getUsers()) {
+        	if (u.getUserId().equals(userId) && u instanceof Cashier)
+                return (Cashier) u;
+        }
+          
+        return new Cashier(userId, "deleted", "", "(Deleted User)");
+    }
 
-    private void ensureDataDir() {
+    //converts product's material reqs into the "matId:qty,matId:qty,..." string
+    private String buildMaterialsString(Product p) {
+        StringBuilder sb = new StringBuilder();
+        for (MaterialRequirement r : p.getMaterialsNeeded()) {
+            if (sb.length() > 0) sb.append(",");
+            sb.append(r.getBaseMaterial().getItemId()).append(":").append(r.getRequiredQuantity());
+        }
+        return sb.toString();
+    }
+
+    //parses the "matId:qty,..." string from menu.txt and attaches each material requirement to the product
+    //called right after a product is constructed during load
+    private void wireMaterials(Product prod, String matsField) {
+        if (matsField.isBlank()) return; //product has no material requirements
+        for (String entry : matsField.split(",")) {
+            String[] parts = entry.split(":");
+            if (parts.length != 2) continue; //skip malformed entries
+            Item mat = system.getInventory().findById(parts[0]);
+            if (mat instanceof BaseMaterial)
+                prod.addMaterialRequirement(new MaterialRequirement(
+                        (BaseMaterial) mat, Integer.parseInt(parts[1])));
+        }
+    }
+
+    //determines where the data/ folder should be.
+    //when running from an IDE the working directory is the project root, so "data/" works directly
+    //when running from a compiled JAR inside a bin/ folder, we step up one level to find the root
+    private String resolveDataDir() {
+        File cwd = new File("data"); //reference to data folder in current working directory
+        
+        //if data folder exists or if we aren't currently inside bin we assume cwd is correct project root
+        if (cwd.exists() || !new File("data").getAbsoluteFile().getParentFile().getName().equals("bin"))
+            return "data" + File.separator;
+        
+        //code goes here if no local "data" folder was found AND we are likely executing from bin directory
         try {
-            Files.createDirectories(Paths.get(dataDir));
-        } catch (IOException e) {
-            System.err.println("[PersistenceHandler] Cannot create data dir '"
-                    + dataDir + "': " + e.getMessage());
+        	//finds exact physical path of .class file or .jar file currently executing
+            Path jar = Paths.get(PersistenceHandler.class.getProtectionDomain()
+                    .getCodeSource().getLocation().toURI());
+            
+            //gets folder containing program
+            Path root = jar.getParent();
+            
+            //if folder containing program is bin folder, move up one level to be in project root (ensures data/ and bin/ are siblings)
+            if (root.getFileName().toString().equalsIgnoreCase("bin"))
+                root = root.getParent();
+            //creates absolute path to data folder based on calculated root
+            return root.resolve("data").toString() + File.separator;
+        } catch (URISyntaxException e) {
+            return "data" + File.separator; //fallback: use whatever the current working directory is
         }
     }
 
-    /**
-     * Opens a file for writing (truncates existing content).
-     * Uses an absolute path so Eclipse run configs that shift the working
-     * directory cannot redirect writes to the wrong location.
-     */
+    //creates the data/ directory if it doesn't already exist
+    //runs in the constructor so the folder is always ready before any save is attempted.
+    private void ensureDataDir(String dir) {
+        try {
+            Files.createDirectories(Paths.get(dir));
+        } catch (IOException e) {
+            System.err.println("[PersistenceHandler] Cannot create data dir: " + e.getMessage());
+        }
+    }
+
+    //opens a file for writing
+    //'false' on FileWriter means overwrite (not append) so every save rewrites the file from scratch
+    //BufferedWriter reduces disk I/O by batching writes instead of flushing on every character
     private PrintWriter writer(String path) throws IOException {
         File f = new File(path).getAbsoluteFile();
-        f.getParentFile().mkdirs();          // ensure parent dirs exist
+        f.getParentFile().mkdirs();
         return new PrintWriter(new BufferedWriter(new FileWriter(f, false)));
     }
 
-    /**
-     * Reads a file and returns non-comment, non-blank lines split by '|'.
-     *
-     * @param path File path (relative or absolute)
-     * @return List of split rows, or null if the file does not exist
-     */
-    private List<String[]> readRows(String path) {
+    //reads a file line by line, skips blank lines and comment lines (starting with '#'),
+    //and splits each valid line on '|' into a String array
+    //returns null if the file doesn't exist (caller treats null as "no data yet")
+    private ArrayList<String[]> readRows(String path) {
         File f = new File(path).getAbsoluteFile();
         if (!f.exists()) return null;
-        List<String[]> rows = new ArrayList<>();
+        
+        ArrayList<String[]> rows = new ArrayList<>();
+        
         try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (line.isEmpty() || line.startsWith("#")) continue;
-                rows.add(line.split("\\|", -1));
+                if (line.isEmpty() || line.startsWith("#")) continue; //skip headers and blank lines
+                rows.add(line.split("\\|", -1)); //-1 keeps trailing empty fields (e.g. empty materials column)
             }
         } catch (IOException e) {
             System.err.println("[PersistenceHandler] Error reading '" + path + "': " + e.getMessage());
             return null;
         }
+        
         return rows;
+    }
+
+    //logs a save failure without crashing the app
+    //data stays in memory even if the file write fails
+    private void saveError(String what, IOException e) {
+        System.err.println("[PersistenceHandler] Failed to save " + what + ": " + e.getMessage());
+    }
+
+    //logs a skipped row during load
+    //bad data is ignored rather than crashing the whole load
+    private void skipRow(String what, String[] row) {
+        System.err.println("[PersistenceHandler] Skipping bad " + what + " row: " + Arrays.toString(row));
     }
 }
