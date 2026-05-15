@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * Controller for the User Management screen (Manager-only).
  *
- * <p>User IDs are generated sequentially via {@link AppSystem#nextUserId()}
- * (e.g. USR-003, USR-004, …) instead of random UUIDs.</p>
+ * User IDs are generated sequentially via nextUserId()
+ * (e.g. USR-003, USR-004, …) instead of random UUIDs.
  */
 public class UsersController {
 
@@ -33,7 +33,7 @@ public class UsersController {
     // ── Show ──────────────────────────────────────────────────────────────────
 
     public void show() {
-        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(4,
                 () -> new ManagerDashboardController(system, loginController).show(),
                 () -> new InventoryController(system, loginController, this::show).show(),
                 () -> new MenuController(system, loginController, this::show).show(),
@@ -59,8 +59,12 @@ public class UsersController {
     // ── Add Cashier ───────────────────────────────────────────────────────────
 
     /**
-     * Opens the Add Cashier dialog and, on confirmation, creates a new
-     * {@link Cashier} with a sequential ID (USR-003, USR-004, …).
+     * Opens the Add Cashier dialog and, on confirmation (if existing or not), creates a new 
+     * Cashier with a sequential ID (USR-003, USR-004, …).
+     * 
+     * .anyMatch() returns true if found match from stream
+     * 
+     * .equalsIgnoreCase() is for case-sensitive comparisons
      */
     private void handleAdd() {
         UsersView.UserFormResult r = UsersView.showAddCashierDialog();
@@ -74,7 +78,9 @@ public class UsersController {
             return;
         }
 
-        // Sequential ID via AppSystem counter
+        /*
+         * new Cashier object is created using sequential ID from 
+         * appsystem counter and added to the system*/
         Cashier cashier = new Cashier(
                 system.nextUserId(), r.username, r.password, r.displayName);
         system.addCashier(cashier);
@@ -87,10 +93,13 @@ public class UsersController {
     // ── Edit User ─────────────────────────────────────────────────────────────
 
     /**
+     * similar to handleAdd(), but adds a .filter()
+     * this excludes user to be edited from the duplicate check 
+     * > if this is not done, the user will be detected as duplicate if username is not changed
+     * 
      * Opens the Edit User dialog. Username, display name, and optionally
-     * password can be updated. Duplicate username check excludes the user
-     * being edited.
-     *
+     * password can be updated. 
+     * 
      * @param user User to edit
      */
     private void handleEdit(User user) {
@@ -126,10 +135,12 @@ public class UsersController {
      * @param user User to delete
      */
     private void handleDelete(User user) {
+    
         if (user.getRole() == UserRole.MANAGER) {
             showAlert(Alert.AlertType.WARNING, "Cannot delete the Manager account.");
             return;
         }
+
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Delete account for \"" + user.getDisplayName() + "\"?",
                 ButtonType.YES, ButtonType.NO);

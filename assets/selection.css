@@ -1,0 +1,9 @@
+/* Selected table row — yellow background, dark text */
+.table-row-cell:selected {
+    -fx-background-color: #fcc744;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}

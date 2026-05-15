@@ -1,16 +1,16 @@
 # itemId|BASE|name|category|description|unitCost|stockQuantity|unit
-MAT-S01|BASE|Plain White Shirt (S)|Shirt|Plain small white t-shirt|100.00|20|piece
-MAT-S02|BASE|Plain White Shirt (M)|Shirt|Plain medium white t-shirt|100.00|14|piece
+MAT-S01|BASE|Plain White Shirt (S)|Shirt|Plain small white t-shirt|100.00|75|piece
+MAT-S02|BASE|Plain White Shirt (M)|Shirt|Plain medium white t-shirt|100.00|20|piece
 MAT-S03|BASE|Plain White Shirt (L)|Shirt|Plain large white t-shirt|100.00|20|piece
-MAT-S04|BASE|Plain Black Shirt (S)|Shirt|Plain small black t-shirt|100.00|170|piece
-MAT-S05|BASE|Plain Black Shirt (M)|Shirt|Plain medium black t-shirt|100.00|20|piece
+MAT-S04|BASE|Plain Black Shirt (S)|Shirt|Plain small black t-shirt|100.00|20|piece
+MAT-S05|BASE|Plain Black Shirt (M)|Shirt|Plain medium black t-shirt|100.00|10|piece
 MAT-S06|BASE|Plain Black Shirt (L)|Shirt|Plain large black t-shirt|100.00|20|piece
 MAT-S07|BASE|Plain Orange Shirt (S)|Shirt|Plain small orange t-shirt|100.00|20|piece
 MAT-S08|BASE|Plain Orange Shirt (M)|Shirt|Plain medium orange t-shirt|100.00|20|piece
 MAT-S09|BASE|Plain Orange Shirt (L)|Shirt|Plain large orange t-shirt|100.00|20|piece
-MAT-T01|BASE|Plain White Tote Bag|Tote|Plain white canvas tote bag|71.00|20|piece
-MAT-T02|BASE|Plain Black Tote Bag|Tote|Plain black canvas tote bag|71.00|20|piece
-MAT-T03|BASE|Plain Orange Tote Bag|Tote|Plain orange canvas tote bag|71.00|20|piece
-MAT-P01|BASE|Plain White Pin|Pin|Plain white button pin base|8.00|50|piece
-MAT-P02|BASE|Plain Black Pin|Pin|Plain black button pin base|8.00|50|piece
-MAT-P03|BASE|Plain Orange Pin|Pin|Plain orange button pin base|8.00|50|piece
+MAT-T01|BASE|Plain White Tote Bag|Tote|Plain white canvas tote bag|71.00|9|piece
+MAT-T02|BASE|Plain Black Tote Bag|Tote|Plain black canvas tote bag|71.00|10|piece
+MAT-T03|BASE|Plain Orange Tote Bag|Tote|Plain orange canvas tote bag|71.00|10|piece
+MAT-P01|BASE|Plain White Pin|Pin|Plain white button pin base|8.00|10|piece
+MAT-P02|BASE|Plain Black Pin|Pin|Plain black button pin base|8.00|10|piece
+MAT-P03|BASE|Plain Orange Pin|Pin|Plain orange button pin base|8.00|10|piece

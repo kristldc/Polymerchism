@@ -27,12 +27,14 @@ public class SidebarView {
     	// holds the button text and the action that runs when the button is clicked
     	// the controller creates a list of these and passes it to build().
     public static class NavItem {
-        public final String label;    // text shown on the button
-        public final Runnable action; // what happens when the button is clicked
+        public final String   label;
+        public final Runnable action;
+        public final boolean  active; // true when this button is the current page
 
-        public NavItem(String label, Runnable action) {
+        public NavItem(String label, Runnable action, boolean active) {
             this.label  = label;
             this.action = action;
+            this.active = active;
         }
     }
 
@@ -72,14 +74,16 @@ public class SidebarView {
         for (NavItem item : navItems) {
             Button btn = new Button(item.label);
             btn.setMaxWidth(Double.MAX_VALUE); // stretch button to full sidebar width
-            btn.setStyle(Styles.SIDEBAR_BUTTON);
 
-            // swap to hover style when mouse enters, back to default when it leaves
-            btn.setOnMouseEntered(e -> btn.setStyle(Styles.SIDEBAR_BUTTON_HOVER));
-            btn.setOnMouseExited(e ->  btn.setStyle(Styles.SIDEBAR_BUTTON));
-
-            // eun this nav item's action when the button is clicked
-            btn.setOnAction(e -> item.action.run());
+            if (item.active) {
+                // active page: white pill style, no hover effect, no click action
+                btn.setStyle(Styles.SIDEBAR_BUTTON_ACTIVE);
+            } else {
+                btn.setStyle(Styles.SIDEBAR_BUTTON);
+                btn.setOnMouseEntered(e -> btn.setStyle(Styles.SIDEBAR_BUTTON_HOVER));
+                btn.setOnMouseExited(e ->  btn.setStyle(Styles.SIDEBAR_BUTTON));
+                btn.setOnAction(e -> item.action.run());
+            }
             sidebar.getChildren().add(btn);
         }
 
@@ -111,23 +115,23 @@ public class SidebarView {
     // this method builds the nav item list for the Cashier sidebar
 	    // three options: go to their sales dashboard, view inventory, and view their own sales history in Cash Flow
 	    //  Runnable parameters = the action that runs when that nav button is clicked.
-    public static List<NavItem> cashierNavItems(
+    public static List<NavItem> cashierNavItems(int activeIndex,
             Runnable onSellMerch,
             Runnable onViewInventory,
             Runnable onCashFlow,
             Runnable onLogout   // kept for call-site compatibility, logout is handled by the build() button
     ) {
         List<NavItem> items = new ArrayList<>();
-        items.add(new NavItem("Sell Merch",      onSellMerch));
-        items.add(new NavItem("View Inventory",  onViewInventory));
-        items.add(new NavItem("Cash Flow",       onCashFlow));
+        items.add(new NavItem("Sell Merch",     onSellMerch,     activeIndex == 0));
+        items.add(new NavItem("View Inventory", onViewInventory, activeIndex == 1));
+        items.add(new NavItem("Cash Flow",      onCashFlow,      activeIndex == 2));
         return items;
     }
 
 
     // this method builds the nav item list for the Manager sidebar
     	// five options: their dashboard, inventory, menu, cash flow, and users
-    public static List<NavItem> managerNavItems(
+    public static List<NavItem> managerNavItems(int activeIndex,
             Runnable onDashboard,
             Runnable onInventory,
             Runnable onMenu,
@@ -135,11 +139,11 @@ public class SidebarView {
             Runnable onUsers
     ) {
         List<NavItem> items = new ArrayList<>();
-        items.add(new NavItem("Dashboard", onDashboard));
-        items.add(new NavItem("Inventory", onInventory));
-        items.add(new NavItem("Menu",      onMenu));
-        items.add(new NavItem("Cash Flow", onCashFlow));
-        items.add(new NavItem("Users",     onUsers));
+        items.add(new NavItem("Dashboard", onDashboard, activeIndex == 0));
+        items.add(new NavItem("Inventory", onInventory, activeIndex == 1));
+        items.add(new NavItem("Menu",      onMenu,      activeIndex == 2));
+        items.add(new NavItem("Cash Flow", onCashFlow,  activeIndex == 3));
+        items.add(new NavItem("Users",     onUsers,     activeIndex == 4));
         return items;
     }
 }

@@ -302,29 +302,25 @@ public class AppSystem {
             }
         }
 
-        // deduct each required material from inventory and tally the material cost
-        double materialCost = 0.0;
+        // deduct each required material from stock (material cost was already paid at restock time)
         for (MaterialRequirement req : product.getMaterialsNeeded()) {
             int needed = req.getRequiredQuantity() * quantity;
-            materialCost += req.getBaseMaterial().getUnitCost() * needed;
             req.getBaseMaterial().deductStock(needed);
         }
 
-        // add the printing cost (not from inventory -- it's a fixed operational expense)
+        // only the printing cost is new money out — materials were already paid when restocked
         double printingCost = getPrintingCost(product.getProductType()) * quantity;
-        double totalCost    = materialCost + printingCost;
 
-        product.addStock(quantity);        // the product is now ready to sell
-        currentCashBalance -= totalCost;   // money going OUT for production
+        product.addStock(quantity);             // the product is now ready to sell
+        currentCashBalance -= printingCost;     // only printing cost leaves the balance here
 
         transactions.add(new Transaction(
                 nextTxnId(),
                 LocalDateTime.now(),
                 TransactionType.CONVERSION,
-                totalCost,
+                printingCost,
                 "Convert: " + quantity + "× " + product.getName()
-                        + " (materials ₱" + String.format("%.2f", materialCost)
-                        + " + printing ₱" + String.format("%.2f", printingCost) + ")",
+                        + " (printing ₱" + String.format("%.2f", printingCost) + ")",
                 null,
                 currentCashBalance));
 

@@ -414,14 +414,26 @@ public class InventoryView {
         TableColumn<Item, String> statusCol = col("Status",
                 d -> d.isLowStock() ? "⚠ LOW STOCK" : "✓ OK", 90);
         statusCol.setCellFactory(c -> new TableCell<Item, String>() {
+            {
+                tableRowProperty().addListener((obs, oldRow, newRow) -> {
+                    if (newRow != null)
+                        newRow.selectedProperty().addListener((obs2, was, now) -> applyStyle());
+                });
+            }
+
+            private void applyStyle() {
+                String v = getItem();
+                if (isEmpty() || v == null) { setStyle(""); return; }
+                setStyle(v.startsWith("⚠")
+                        ? "-fx-text-fill:#C0392B;-fx-font-weight:bold;"
+                        : "-fx-text-fill:#27AE60;-fx-font-weight:bold;");
+            }
+
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); setStyle(""); return; }
                 setText(v);
-                // red for low stock, green for ok
-                setStyle(v.startsWith("⚠")
-                        ? "-fx-text-fill:#C0392B;-fx-font-weight:bold;"
-                        : "-fx-text-fill:#27AE60;-fx-font-weight:bold;");
+                applyStyle();
             }
         });
 
@@ -445,13 +457,31 @@ public class InventoryView {
 	    // called as a cellFactory so it applies to every row in the table
     private static TableCell<Item, String> lowStockQtyCell() {
         return new TableCell<Item, String>() {
-            @Override protected void updateItem(String v, boolean empty) {
-                super.updateItem(v, empty); // always call super first in cell overrides
-                if (empty || v == null) { setText(null); setStyle(""); return; }
-                setText(v);
-                Item item = getTableView().getItems().get(getIndex()); // get the full Item for this row
+            {
+                // re-apply this cell's own style whenever the row is selected or deselected.
+                // the CSS white-text rule for selected rows overrides the inline red-bold style,
+                // and updateItem is not triggered by selection changes, so we need this listener
+                // to restore the correct style after deselecting.
+                tableRowProperty().addListener((obs, oldRow, newRow) -> {
+                    if (newRow != null)
+                        newRow.selectedProperty().addListener((obs2, was, now) -> applyStyle());
+                });
+            }
+
+            private void applyStyle() {
+                if (isEmpty() || getItem() == null) { setStyle(""); return; }
+                int idx = getIndex();
+                if (idx < 0 || getTableView() == null || idx >= getTableView().getItems().size()) return;
+                Item item = getTableView().getItems().get(idx);
                 setStyle(item != null && item.isLowStock()
                         ? "-fx-text-fill:#C0392B;-fx-font-weight:bold;" : "");
+            }
+
+            @Override protected void updateItem(String v, boolean empty) {
+                super.updateItem(v, empty);
+                if (empty || v == null) { setText(null); setStyle(""); return; }
+                setText(v);
+                applyStyle();
             }
         };
     }
@@ -476,12 +506,31 @@ public class InventoryView {
     
     // this method build the Row factory: low stock row highlight
     	// makes the entire row background light red if stock is below threshold
+    	// when selected, the row background switches to a brighter pink so the selection is visible
+    	// cell text is NOT touched here — the qty cell keeps its own red bold style via lowStockQtyCell(),
+    	// and selection.css handles text color for all other cells
     private static void applyLowStockRowFactory(TableView<Item> table) {
         table.setRowFactory(tv -> new TableRow<Item>() {
+            {
+                // re-apply style when selection state changes, not just on data change
+                selectedProperty().addListener((obs, was, now) -> applyStyle());
+            }
+
+            private void applyStyle() {
+                Item item = getItem();
+                if (isEmpty() || item == null) { setStyle(""); return; }
+                if (item.isLowStock()) {
+                    setStyle(isSelected()
+                            ? "-fx-background-color:#fc7e91;"  // brighter pink when selected
+                            : "-fx-background-color:#FFEBEE;"); // light pink at rest
+                } else {
+                    setStyle(""); // let selection.css handle normal rows
+                }
+            }
+
             @Override protected void updateItem(Item item, boolean empty) {
                 super.updateItem(item, empty);
-                setStyle(!empty && item != null && item.isLowStock()
-                        ? "-fx-background-color:#FFEBEE;" : "");
+                applyStyle();
             }
         });
     }

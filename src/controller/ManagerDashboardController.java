@@ -22,31 +22,27 @@ import java.util.stream.Collectors;
 /**
  * Controller for the Manager Dashboard.
  *
- * <h3>Stat cards</h3>
- * <ul>
- *   <li><b>Total Sales Today</b>  – sum of SALE amounts for today's calendar date.</li>
- *   <li><b>Current Balance</b>    – live running cash balance.</li>
- *   <li><b>Total Transactions</b> – ALL transaction records (every type).</li>
- * </ul>
- *
- * <h3>Quick Actions</h3>
+ * Stat Cards
+ * 
+ * Total Sales Today : sum of SALE amounts for today's calendar date
+ * Current Balance : live running cash balance
+ * Total Transactions : ALL transaction records for every type
+ * 
+ * Quick Actions
  * Each button is a direct shortcut that does NOT duplicate the sidebar (which
  * already navigates to module landing pages).  Instead of navigating away,
  * some actions show an inline dialog so the manager never leaves the dashboard:
  *
- * <ul>
- *   <li><b>📥 Restock Base Materials</b> – shows a two-step inline dialog
- *       (pick material → enter quantity).  On confirm calls
- *       {@link AppSystem#restockBaseMaterial} and refreshes the dashboard.
- *       If the manager needs the full inventory table they can use the sidebar.</li>
- *   <li><b>➕ Add Product</b> – shows the Add Product dialog inline.  On save,
- *       persists and refreshes the dashboard.</li>
- *   <li><b>🔄 Convert Materials</b> – navigates to the Convert Materials screen
- *       (too complex for an inline dialog).</li>
- *   <li><b>💸 Record Cash Entry</b> – navigates to the Cash Flow screen.</li>
- *   <li><b>👤 Add Cashier</b> – shows the Add Cashier dialog inline.  On save,
- *       persists and refreshes the dashboard.</li>
- * </ul>
+ * Restock Base Materials : two-step inline dialog (pick material then enter quantity)
+ * 			on confirm, it calls restockBaseMaterial and refreshes dashboard
+ * 			if the manager needs the full inventory table, may use sidebar
+ * Add Product : shows add product dialog inline
+ * 			on save, it persists and refreshes the dashboard
+ * Convert Materials : navigates to convert materials screen
+ * Record Cash Entry : navigates to cash flow screen
+ * Add Cashier : shows add cashier dialog inline
+ * 			on save, persists, refreshes dashboard
+ * 
  */
 public class ManagerDashboardController {
 
@@ -71,16 +67,20 @@ public class ManagerDashboardController {
         double balance    = system.getCurrentBalance();
         long   txns       = system.getTotalTransactionCount();
 
+        /*
+         * Collects names of base materials that is low in stock
+         * Use of (Item::isLowStock), (Item::getName) as shortcut*/
         List<String> lowMaterials = system.getInventory().getBaseMaterials().stream()
                 .filter(Item::isLowStock).map(Item::getName).collect(Collectors.toList());
         List<String> lowProducts  = system.getMenu().getAllProducts().stream()
                 .filter(Item::isLowStock).map(Item::getName).collect(Collectors.toList());
 
+        /*get most successful (sales) product and (worker) cashier*/
         String topProduct = getTopSellingProduct();
         String topCashier = getTopCashier();
 
         // Sidebar — module-level navigation (distinct from quick actions)
-        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(0,
                 this::show,
                 () -> new InventoryController(system, loginController, this::show).show(),
                 () -> new MenuController(system, loginController, this::show).show(),
@@ -127,16 +127,13 @@ public class ManagerDashboardController {
     /**
      * Shows a two-step inline restock dialog directly on the dashboard.
      *
-     * <p>Step 1 – The manager picks a base material from a {@link ChoiceDialog}
-     * populated with all current base materials.</p>
-     * <p>Step 2 – The manager enters a quantity.  The total cost is shown in a
-     * confirmation dialog before the restock is committed.</p>
-     *
-     * On success, {@link AppSystem#restockBaseMaterial} is called (records a
-     * RESTOCK cash-out and saves all data) and the dashboard refreshes.
-     *
-     * If the manager needs to see the full inventory table they can navigate
-     * there via the sidebar.
+     * Step 1 : pick base material from choice dialog
+     * Step 2 : enter quantity. total cost is shown in a confirmation dialog before restock is committed
+     * 
+     * on success, restockBaseMaterial is called -- this records RESTOCK cash out and saves all data
+     * then refresh dashboard
+     * 
+     * if manager needs to see full inventory table, navigate via sidebar 
      */
     private void showInlineRestockDialog() {
         List<BaseMaterial> materials = system.getInventory().getBaseMaterials();
@@ -276,6 +273,11 @@ public class ManagerDashboardController {
      * Returns the sum of all SALE transactions whose timestamp is today.
      *
      * @return Today's total sales revenue in Philippine Pesos
+     * 
+     * filters:
+     * - SALE transactions only
+     * - date today
+     * Then get amount for each transaction, then, add them all
      */
     private double computeSalesToday() {
         LocalDate today = LocalDate.now();
@@ -291,6 +293,12 @@ public class ManagerDashboardController {
      * all completed orders, or "No sales yet" if none exist.
      *
      * @return Best-selling product name
+     * 
+     * To do that:
+     * Combine all order entries from all orders
+     * Group by groups all entries by name
+     * Add subtotal for each entry for each group
+     * Get the highest/max value
      */
     private String getTopSellingProduct() {
         return system.getOrders().stream()
