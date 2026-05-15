@@ -191,35 +191,20 @@ public class InventoryController {
         List<Item> items = system.getInventory().getAllItems().stream()
                 .filter(i -> i instanceof Product)
                 .collect(Collectors.toList());
-
-        if (!productSearch.isEmpty()) {
-            String lo = productSearch.toLowerCase();
-            items = items.stream()
-                    .filter(i -> i.getName().toLowerCase().contains(lo))
-                    .collect(Collectors.toList());
-        }
-
-        if (!productCategory.equalsIgnoreCase("All")) {
-            String token = productCategoryToken(productCategory);
-            if (!token.isEmpty()) {
-                items = items.stream()
-                        .filter(i -> i.getCategory().toLowerCase().contains(token))
-                        .collect(Collectors.toList());
-            }
-        }
-
-        if ("asc".equals(productQtySort)) {
-            items = items.stream()
-                    .sorted(Comparator.comparingInt(Item::getStockQuantity))
-                    .collect(Collectors.toList());
-        } else if ("desc".equals(productQtySort)) {
-            items = items.stream()
-                    .sorted(Comparator.comparingInt(Item::getStockQuantity).reversed())
-                    .collect(Collectors.toList());
-        }
-        return items;
+        return applyFilters(items, productSearch, productCategoryToken(productCategory), productQtySort);
     }
 
+    private List<Item> getFilteredMaterials() {
+        List<Item> items = system.getInventory().getAllItems().stream()
+                .filter(i -> i instanceof BaseMaterial)
+                .collect(Collectors.toList());
+        return applyFilters(items, materialSearch, materialCategoryToken(materialCategory), materialQtySort);
+    }
+
+    /**
+     * Maps a dropdown label to a lowercase substring token for PRODUCT categories.
+     * Product categories in seed data: "Tee", "Tote", "Pin".
+     */
     private String productCategoryToken(String label) {
         if (label == null || label.equalsIgnoreCase("All")) return "";
         switch (label.toLowerCase()) {
@@ -228,13 +213,6 @@ public class InventoryController {
             case "pins":  return "pin";
             default:      return label.toLowerCase();
         }
-    }
-
-    private List<Item> getFilteredMaterials() {
-        List<Item> items = system.getInventory().getAllItems().stream()
-                .filter(i -> i instanceof BaseMaterial)
-                .collect(Collectors.toList());
-        return applyFilters(items, materialSearch, materialCategoryToken(materialCategory), materialQtySort);
     }
 
     /**
