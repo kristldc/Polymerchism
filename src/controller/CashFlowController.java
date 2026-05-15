@@ -48,13 +48,13 @@ public class CashFlowController {
                         .collect(Collectors.toList());
 
         List<SidebarView.NavItem> navItems = isManager
-                ? SidebarView.managerNavItems(
+                ? SidebarView.managerNavItems(3,
                         () -> new ManagerDashboardController(system, loginController).show(),
                         () -> new InventoryController(system, loginController, this::show).show(),
                         () -> new MenuController(system, loginController, this::show).show(),
                         this::show,
                         () -> new UsersController(system, loginController, this::show).show())
-                : SidebarView.cashierNavItems(
+                : SidebarView.cashierNavItems(2,
                         onBack,
                         () -> new InventoryController(system, loginController, this::show).show(),
                         this::show,

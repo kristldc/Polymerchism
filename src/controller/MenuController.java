@@ -30,7 +30,7 @@ public class MenuController {
                 ? system.getMenu().getAllProducts()
                 : system.getMenu().getProductsByType(currentFilter);
 
-        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(2,
                 () -> new ManagerDashboardController(system, loginController).show(),
                 () -> new InventoryController(system, loginController, this::show).show(),
                 this::show,

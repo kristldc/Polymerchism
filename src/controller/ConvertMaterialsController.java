@@ -30,7 +30,7 @@ public class ConvertMaterialsController {
     public void show() {
         List<Product> products = system.getMenu().getAllProducts();
 
-        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(1,
                 () -> new ManagerDashboardController(system, loginController).show(),
                 () -> new InventoryController(system, loginController, this::show).show(),
                 () -> new MenuController(system, loginController, this::show).show(),

@@ -100,13 +100,13 @@ public class InventoryController {
         List<Item> materials = getFilteredMaterials();
 
         List<SidebarView.NavItem> navItems = isManager
-                ? SidebarView.managerNavItems(
+                ? SidebarView.managerNavItems(1,
                         () -> new ManagerDashboardController(system, loginController).show(),
                         this::show,
                         () -> new MenuController(system, loginController, this::show).show(),
                         () -> new CashFlowController(system, loginController, this::show).show(),
                         () -> new UsersController(system, loginController, this::show).show())
-                : SidebarView.cashierNavItems(onBack, this::show,
+                : SidebarView.cashierNavItems(1, onBack, this::show,
                         () -> new CashFlowController(system, loginController, this::show).show(),
                         this::onLogout);
 

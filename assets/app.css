@@ -1,0 +1,231 @@
+/*
+ * Global font override — Satoshi for all controls.
+ *
+ * Why not just .root?
+ * JavaFX's built-in modena.css explicitly sets -fx-font-family on individual
+ * control types, which wins over the inherited .root value.
+ * Each control type must be targeted directly.
+ */
+
+.root {
+    -fx-font-family: 'Satoshi';
+}
+
+/* Text and labels */
+.label {
+    -fx-font-family: 'Satoshi';
+}
+
+.text {
+    -fx-font-family: 'Satoshi';
+}
+
+/* Buttons */
+.button {
+    -fx-font-family: 'Satoshi';
+}
+
+/* Input fields */
+.text-field {
+    -fx-font-family: 'Satoshi';
+}
+
+.password-field {
+    -fx-font-family: 'Satoshi';
+}
+
+.text-area {
+    -fx-font-family: 'Satoshi';
+}
+
+/* Dropdowns */
+.combo-box {
+    -fx-font-family: 'Satoshi';
+}
+
+.combo-box-popup .list-cell {
+    -fx-font-family: 'Satoshi';
+}
+
+.choice-box {
+    -fx-font-family: 'Satoshi';
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+
+.table-view {
+    -fx-font-family: 'Satoshi';
+    -fx-background-color: white;
+    -fx-border-color: #E0C8F0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.table-cell {
+    -fx-font-family: 'Satoshi';
+    -fx-padding: 8 12 8 12;
+    -fx-border-color: transparent transparent #F0E6F8 transparent;
+    -fx-text-fill: #2C2C2C;
+}
+
+/* Column headers — deep purple */
+.column-header {
+    -fx-background-color: #5B2182;
+    -fx-padding: 6 12 6 12;
+}
+
+.column-header .label {
+    -fx-font-family: 'Satoshi';
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.column-header-background {
+    -fx-background-color: #5B2182;
+}
+
+.column-header-background .label {
+    -fx-font-family: 'Satoshi';
+    -fx-text-fill: white;
+}
+
+/* Top-right filler rectangle between header and scrollbar */
+.table-view .filler {
+    -fx-background-color: #5B2182;
+}
+
+/* Alternating row colors */
+.table-row-cell:even {
+    -fx-background-color: white;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FAF5FF;
+}
+
+/* Row hover */
+.table-row-cell:hover {
+    -fx-background-color: #EDE0F5;
+}
+
+/* Selected row — purple with white text */
+.table-row-cell:selected {
+    -fx-background-color: #7D3C98;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}
+
+/* ── Lists ────────────────────────────────────────────────────────────────── */
+
+.list-view {
+    -fx-font-family: 'Satoshi';
+}
+
+.list-cell {
+    -fx-font-family: 'Satoshi';
+}
+
+.list-cell:selected {
+    -fx-background-color: #7D3C98;
+    -fx-text-fill: white;
+}
+
+/* ── Tab pane ─────────────────────────────────────────────────────────────── */
+
+.tab {
+    -fx-font-family: 'Satoshi';
+}
+
+.tab .tab-label {
+    -fx-font-family: 'Satoshi';
+}
+
+/* ── Dialogs and alerts ───────────────────────────────────────────────────── */
+
+.dialog-pane {
+    -fx-font-family: 'Satoshi';
+    -fx-background-color: white;
+    -fx-border-color: #CE93D8;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 20;
+}
+
+.dialog-pane .label {
+    -fx-font-family: 'Satoshi';
+    -fx-text-fill: #2C2C2C;
+    -fx-font-size: 13px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #6C2D8E;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 14 20 14 20;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-font-family: 'Satoshi';
+}
+
+.dialog-pane .content {
+    -fx-padding: 16 0 8 0;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-font-family: 'Satoshi';
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 7 18 7 18;
+    -fx-cursor: hand;
+}
+
+/* OK / YES buttons — purple */
+.dialog-pane .button-bar .button:default {
+    -fx-background-color: #6C2D8E;
+    -fx-text-fill: white;
+}
+
+.dialog-pane .button-bar .button:default:hover {
+    -fx-background-color: #5B2182;
+}
+
+/* Cancel / NO buttons — outlined */
+.dialog-pane .button-bar .button:cancel {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6C2D8E;
+    -fx-border-color: #6C2D8E;
+    -fx-border-radius: 6;
+}
+
+.dialog-pane .button-bar .button:cancel:hover {
+    -fx-background-color: #F3EAF7;
+}
+
+/* ── Misc controls ────────────────────────────────────────────────────────── */
+
+.tooltip {
+    -fx-font-family: 'Satoshi';
+}
+
+.check-box {
+    -fx-font-family: 'Satoshi';
+}
+
+.radio-button {
+    -fx-font-family: 'Satoshi';
+}
+
+.spinner {
+    -fx-font-family: 'Satoshi';
+}
+
+.titled-pane > .title {
+    -fx-font-family: 'Satoshi';
+}

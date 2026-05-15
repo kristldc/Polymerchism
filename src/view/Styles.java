@@ -105,6 +105,17 @@ public class Styles {
             "-fx-cursor: hand; " +
             "-fx-background-radius: 6;";
 
+    // sidebar nav button for the page the user is currently on — white pill, purple text, no hover effect
+    public static final String SIDEBAR_BUTTON_ACTIVE =
+            "-fx-background-color: rgba(255,255,255,0.92); " +
+            "-fx-text-fill: " + COLOR_ACCENT + "; " +
+            "-fx-font-size: 13px; " +
+            "-fx-font-weight: bold; " +
+            "-fx-alignment: CENTER-LEFT; " +
+            "-fx-padding: 10 16 10 16; " +
+            "-fx-cursor: default; " +
+            "-fx-background-radius: 6;";
+
         
 
 // Cards

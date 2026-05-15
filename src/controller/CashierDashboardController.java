@@ -66,7 +66,7 @@ public class CashierDashboardController {
         List<String> lowStock = system.getInventory().getLowStockItems()
                 .stream().map(Item::getName).collect(Collectors.toList());
 
-        List<SidebarView.NavItem> navItems = SidebarView.cashierNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.cashierNavItems(0,
                 this::onSellMerch,
                 this::goToInventory,
                 this::goToCashFlow,

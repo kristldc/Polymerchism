@@ -80,7 +80,7 @@ public class ManagerDashboardController {
         String topCashier = getTopCashier();
 
         // Sidebar — module-level navigation (distinct from quick actions)
-        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(
+        List<SidebarView.NavItem> navItems = SidebarView.managerNavItems(0,
                 this::show,
                 () -> new InventoryController(system, loginController, this::show).show(),
                 () -> new MenuController(system, loginController, this::show).show(),
