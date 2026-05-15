@@ -476,12 +476,29 @@ public class InventoryView {
     
     // this method build the Row factory: low stock row highlight
     	// makes the entire row background light red if stock is below threshold
+    	// when selected, switches to dark red (#C0392B) so white selection text stays readable
     private static void applyLowStockRowFactory(TableView<Item> table) {
         table.setRowFactory(tv -> new TableRow<Item>() {
+            {
+                // also re-apply style when selection state changes (not just on data change)
+                selectedProperty().addListener((obs, wasSelected, nowSelected) -> applyStyle());
+            }
+
+            private void applyStyle() {
+                Item item = getItem();
+                if (isEmpty() || item == null) { setStyle(""); return; }
+                if (item.isLowStock()) {
+                    setStyle(isSelected()
+                            ? "-fx-background-color:#fc7e91;"  // dark red — white selection text is readable on this
+                            : "-fx-background-color:#FFEBEE;");
+                } else {
+                    setStyle("");
+                }
+            }
+
             @Override protected void updateItem(Item item, boolean empty) {
                 super.updateItem(item, empty);
-                setStyle(!empty && item != null && item.isLowStock()
-                        ? "-fx-background-color:#FFEBEE;" : "");
+                applyStyle();
             }
         });
     }

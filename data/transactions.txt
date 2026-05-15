@@ -15,3 +15,10 @@ TXN-013|2026-05-15T11:25:12|SALE|1365.32|Sale – Order #ORD-008 by Juan Dela Cr
 TXN-014|2026-05-15T11:26:49|SALE|1522.58|Sale – Order #ORD-010 by KDC|ORD-010|-51019.85
 TXN-015|2026-05-15T11:32:06|SALE|1181.38|Sale – Order #ORD-011 by Juan Dela Cruz|ORD-011|-49838.47
 TXN-016|2026-05-15T11:33:01|SALE|78.88|Sale – Order #ORD-013 by KDC|ORD-013|-49759.60
+TXN-017|2026-05-15T13:34:42|CONVERSION|3400.00|Convert: 17× Abstraction Tee (S) (materials ₱1700.00 + printing ₱1700.00)|null|-53159.60
+TXN-018|2026-05-15T13:35:46|CONVERSION|3400.00|Convert: 17× Abstraction Tee (L) (materials ₱1700.00 + printing ₱1700.00)|null|-56559.60
+TXN-019|2026-05-15T13:35:53|CONVERSION|2800.00|Convert: 14× Abstraction Tee (M) (materials ₱1400.00 + printing ₱1400.00)|null|-59359.60
+TXN-020|2026-05-15T13:36:03|CONVERSION|4000.00|Convert: 20× Encapsulation Tee (S) (materials ₱2000.00 + printing ₱2000.00)|null|-63359.60
+TXN-021|2026-05-15T13:36:29|RESTOCK|1700.00|Restock: 17× Plain White Shirt (S) @ ₱100.00 each|null|-65059.60
+TXN-022|2026-05-15T13:36:50|RESTOCK|2000.00|Restock: 20× Plain White Shirt (M) @ ₱100.00 each|null|-67059.60
+TXN-023|2026-05-15T13:37:05|RESTOCK|1700.00|Restock: 17× Plain White Shirt (L) @ ₱100.00 each|null|-68759.60
