@@ -1,16 +1,16 @@
 # productId|name|category|description|stockQty|theme|productType|size|imagePath|isAvailable|profitPct|mat1Id:qty,...
-PRD-001|Abstraction Tee (S)|Tee|Abstraction themed t-shirt (small)|10|Abstraction|SHIRT|SMALL|src/assets/images/abstractiontee.png|true|250.0|MAT-S01:1
-PRD-002|Abstraction Tee (M)|Tee|Abstraction themed t-shirt (medium)|10|Abstraction|SHIRT|MEDIUM|src/assets/images/abstractiontee.png|true|250.0|MAT-S02:1
+PRD-001|Abstraction Tee (S)|Tee|Abstraction themed t-shirt (small)|8|Abstraction|SHIRT|SMALL|src/assets/images/abstractiontee.png|true|250.0|MAT-S01:1
+PRD-002|Abstraction Tee (M)|Tee|Abstraction themed t-shirt (medium)|8|Abstraction|SHIRT|MEDIUM|src/assets/images/abstractiontee.png|true|250.0|MAT-S02:1
 PRD-003|Abstraction Tee (L)|Tee|Abstraction themed t-shirt (large)|10|Abstraction|SHIRT|LARGE|src/assets/images/abstractiontee.png|true|250.0|MAT-S03:1
 PRD-004|Abstraction Tote|Tote|Abstraction themed tote bag|20|Abstraction|TOTE_BAG|N_A|src/assets/images/abstractiontote.png|true|182.0|MAT-T01:1
-PRD-005|Abstraction Pin|Pin|Abstraction themed button pin|20|Abstraction|PIN|N_A|src/assets/images/abstractionpin.png|true|213.0|MAT-P01:1
+PRD-005|Abstraction Pin|Pin|Abstraction themed button pin|17|Abstraction|PIN|N_A|src/assets/images/abstractionpin.png|true|213.0|MAT-P01:1
 PRD-006|Encapsulation Tee (S)|Tee|Encapsulation themed t-shirt (small)|10|Encapsulation|SHIRT|SMALL|src/assets/images/encaptee.png|true|250.0|MAT-S04:1
-PRD-007|Encapsulation Tee (M)|Tee|Encapsulation themed t-shirt (medium)|10|Encapsulation|SHIRT|MEDIUM|src/assets/images/encaptee.png|true|250.0|MAT-S05:1
+PRD-007|Encapsulation Tee (M)|Tee|Encapsulation themed t-shirt (medium)|20|Encapsulation|SHIRT|MEDIUM|src/assets/images/encaptee.png|true|250.0|MAT-S05:1
 PRD-008|Encapsulation Tee (L)|Tee|Encapsulation themed t-shirt (large)|10|Encapsulation|SHIRT|LARGE|src/assets/images/encaptee.png|true|250.0|MAT-S06:1
 PRD-009|Encapsulation Tote|Tote|Encapsulation themed tote bag|20|Encapsulation|TOTE_BAG|N_A|src/assets/images/encaptote.png|true|182.0|MAT-T02:1
-PRD-010|Encapsulation Pin|Pin|Encapsulation themed button pin|20|Encapsulation|PIN|N_A|src/assets/images/encappin.png|true|213.0|MAT-P02:1
-PRD-011|Inheritance Tee (S)|Tee|Inheritance themed t-shirt (small)|10|Inheritance|SHIRT|SMALL|src/assets/images/inheritancetee2.png|true|250.0|MAT-S07:1
+PRD-010|Encapsulation Pin|Pin|Encapsulation themed button pin|18|Encapsulation|PIN|N_A|src/assets/images/encappin.png|true|213.0|MAT-P02:1
+PRD-011|Inheritance Tee (S)|Tee|Inheritance themed t-shirt (small)|0|Inheritance|SHIRT|SMALL|src/assets/images/inheritancetee2.png|true|250.0|MAT-S07:1
 PRD-012|Inheritance Tee (M)|Tee|Inheritance themed t-shirt (medium)|10|Inheritance|SHIRT|MEDIUM|src/assets/images/inheritancetee2.png|true|250.0|MAT-S08:1
 PRD-013|Inheritance Tee (L)|Tee|Inheritance themed t-shirt (large)|10|Inheritance|SHIRT|LARGE|src/assets/images/inheritancetee2.png|true|250.0|MAT-S09:1
-PRD-014|Inheritance Tote|Tote|Inheritance themed tote bag|20|Inheritance|TOTE_BAG|N_A|src/assets/images/inheritancetote.png|true|182.0|MAT-T03:1
-PRD-015|Inheritance Pin|Pin|Inheritance themed button pin|20|Inheritance|PIN|N_A|src/assets/images/inheritancepin.png|true|213.0|MAT-P03:1
+PRD-014|Inheritance Tote|Tote|Inheritance themed tote bag|0|Inheritance|TOTE_BAG|N_A|src/assets/images/inheritancetote.png|true|182.0|MAT-T03:1
+PRD-015|Inheritance Pin|Pin|Inheritance themed button pin|16|Inheritance|PIN|N_A|src/assets/images/inheritancepin.png|true|213.0|MAT-P03:1
