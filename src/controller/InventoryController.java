@@ -18,30 +18,24 @@ import java.util.stream.Collectors;
 /**
  * Controller for the Inventory screen.
  *
- * <h3>Tab-persistence fix</h3>
- * The manager view uses a {@link javafx.scene.control.TabPane} with two tabs:
- * <ol>
- *   <li>Product Inventory (index 0)</li>
- *   <li>Base Material Inventory (index 1)</li>
- * </ol>
- * Because every action calls {@link #show()} which rebuilds the entire scene,
- * the previously active tab would always reset to index 0 (Products).  This is
- * fixed by keeping an {@link #activeTabIndex} field that is updated via a
- * tab-change listener wired in the view, and passed back into
- * {@link InventoryView#build} so the correct tab is re-selected on rebuild.
- *
- * <h3>Entry points</h3>
- * <ul>
- *   <li>{@link #show()}             – opens on whichever tab was last active
- *       (or Products if first load).</li>
- *   <li>{@link #showMaterialsTab()} – always opens on the Base Material tab
- *       (used by the Manager Dashboard "Restock Base Materials" quick action).</li>
- * </ul>
- *
- * <h3>Restock routing</h3>
- * All restocks go through {@link AppSystem#restockBaseMaterial} which
- * records a RESTOCK cash-out automatically.  Never call
- * {@code material.addStock()} directly.
+ * Tab-persistence fix
+ * manager view uses tabPane with two tabs:
+ * 1. Product Inventory (index 0)
+ * 2. Base Material Inventory (index 1)
+ * 
+ * because every action calls show(), which rebuilds/refreshes entire scene,
+ * the previously active tab would always reset to index 0. To fix this, activeTabIndex is kept
+ * which is updated via tab-change listener in the view, then passed back into inventoryview,build()
+ * so the correct tab is re-selected on rebuild
+ * 
+ * Entry points
+ * show() : opens on whichever tab was last active (or products if first load)
+ * showMaterialsTab() : opens on base material tab (used by manager "restock" quick action)
+ * 
+ * Restock routing:
+ * All restocks go through restockBaseMaterial as this automatically records a RESTOCK cash-out
+ * 
+ * NEVER call material.addStock() directly
  */
 public class InventoryController {
 
@@ -50,7 +44,12 @@ public class InventoryController {
     private final Runnable        onBack;
 
     // ── Per-tab filter state ──────────────────────────────────────────────────
-    private String productSearch    = "";
+    /*productSearch: current text for products tab, this means no search yet
+     * productCategory: all means no filter/s
+     * productQtySort: this means unsorted
+     * repeat same to materials tab
+     * */
+    private String productSearch    = ""; 
     private String productCategory  = "All";
     private String productQtySort   = "";
 
@@ -64,7 +63,7 @@ public class InventoryController {
      * same tab after every action.
      */
     private int activeTabIndex = 0;
-
+    
     public InventoryController(AppSystem system, LoginController loginController, Runnable onBack) {
         this.system          = system;
         this.loginController = loginController;
@@ -82,9 +81,8 @@ public class InventoryController {
     }
 
     /**
-     * Opens the Inventory screen and selects the Base Material Inventory tab
-     * (index 1).  Called by the Manager Dashboard "Restock Base Materials"
-     * quick action so the user lands on the correct tab without an extra click.
+     * Opens the Inventory screen and selects the Base Material Inventory tab (index 1)
+     * Used by ManagerDashboard for restocking quick action
      */
     public void showMaterialsTab() {
         activeTabIndex = 1;
@@ -92,13 +90,20 @@ public class InventoryController {
     }
 
     // ── Internal show ─────────────────────────────────────────────────────────
-
+    /*
+     * Checks if the manager is the one that logged in.
+     * InventoryView shows restock buttons for manager, which are read-only for the cashier.*/
     private void showTab(int tabIndex) {
         boolean isManager = system.getCurrentUser().getRole() == UserRole.MANAGER;
 
+        /*
+         * Get filtered list for base materials and products for the two separate tables in InventoryView */
         List<Item> products  = getFilteredProducts();
         List<Item> materials = getFilteredMaterials();
 
+        /*
+         * Build Sidebar navigation depending on the roel (manager/cashier)
+         * manager gets the full navigation, while cashier's is limited */
         List<SidebarView.NavItem> navItems = isManager
                 ? SidebarView.managerNavItems(1,
                         () -> new ManagerDashboardController(system, loginController).show(),
@@ -109,7 +114,9 @@ public class InventoryController {
                 : SidebarView.cashierNavItems(1, onBack, this::show,
                         () -> new CashFlowController(system, loginController, onBack).show(),
                         this::onLogout);
-
+        
+        /*
+         * get/pass all inventory data, filters, and callbacks to build Inventory screen */
         SceneManager.getInstance().setTitle("Polymerchism – Inventory");
         SceneManager.getInstance().switchTo(
                 InventoryView.build(
@@ -119,8 +126,8 @@ public class InventoryController {
                         materialSearch, materialCategory,
                         this::onProductSearch, this::onProductFilter, this::onProductQtySort,
                         this::onMaterialSearch, this::onMaterialFilter, this::onMaterialQtySort,
-                        this::onTabChanged,          // ← tab-change listener
-                        buildCallbacks(isManager),
+                        this::onTabChanged,          // ← tab-change listener, saves tab index when changing tab
+                        buildCallbacks(isManager),	// for add, edit, delete, restock actions
                         navItems, this::onLogout, onBack));
     }
 
@@ -132,6 +139,7 @@ public class InventoryController {
      * re-selects the same tab.
      *
      * @param index New tab index (0 = Products, 1 = Base Materials)
+     * saves new tab index so the next show() call reopens on the same tab
      */
     private void onTabChanged(int index) {
         activeTabIndex = index;
@@ -139,11 +147,16 @@ public class InventoryController {
 
     // ── Product tab handlers ──────────────────────────────────────────────────
 
+    /*updates then refreshes screen for:
+     * > product search text
+     * > product category filter
+     * 
+     * cycles the product quantity sort direction and refreshes the screen */
     private void onProductSearch(String query) {
         productSearch = query == null ? "" : query.trim();
         show();
-    }
-
+    } 
+    
     private void onProductFilter(String category) {
         productCategory = category == null ? "All" : category;
         show();
@@ -155,7 +168,8 @@ public class InventoryController {
     }
 
     // ── Base Material tab handlers ────────────────────────────────────────────
-
+    /*
+     * updates the material search text, stay on the tab, then refreshes*/
     private void onMaterialSearch(String query) {
         materialSearch = query == null ? "" : query.trim();
         // Keep on materials tab after search
@@ -165,11 +179,9 @@ public class InventoryController {
 
     /**
      * Called when the manager picks a filter option in the Base Material tab.
-     *
-     * <p><b>Critical:</b> this must update {@code materialCategory} — NOT
-     * {@code productCategory}.  Updating the wrong field caused the scene to
-     * rebuild with changed product filters, making JavaFX select the first
-     * matching tab (Products), which looked like the tab was jumping back.</p>
+     * 
+     * must update materialCategory and NOT productCategory, otherwise, the
+     * screen rebuilds with wrong filters and snaps back to the products tab
      */
     private void onMaterialFilter(String category) {
         materialCategory = category == null ? "All" : category;
@@ -178,6 +190,7 @@ public class InventoryController {
         show();
     }
 
+    /*same as with productqtysort*/
     private void onMaterialQtySort() {
         materialQtySort = nextSort(materialQtySort);
         // Keep on materials tab after sort
@@ -186,7 +199,10 @@ public class InventoryController {
     }
 
     // ── Filter helpers ────────────────────────────────────────────────────────
-
+    /*These:
+     * gets all products or base materials (getFilteredProducts and getFiltered Materials)
+     * and applies the current search, filters, and sort
+     * */
     private List<Item> getFilteredProducts() {
         List<Item> items = system.getInventory().getAllItems().stream()
                 .filter(i -> i instanceof Product)
@@ -204,6 +220,8 @@ public class InventoryController {
     /**
      * Maps a dropdown label to a lowercase substring token for PRODUCT categories.
      * Product categories in seed data: "Tee", "Tote", "Pin".
+     * 
+     * example: "Tees" to "tee"
      */
     private String productCategoryToken(String label) {
         if (label == null || label.equalsIgnoreCase("All")) return "";
@@ -231,6 +249,12 @@ public class InventoryController {
         }
     }
 
+    /*
+     * Applies search, category token, and qty sort to a list
+     * each step is skipped if value isEmpty() aka "All" 
+     * search : filter by name
+     * catToken : filter by category
+     * sort (asc) or sort (desc) : sort by ascending or descending*/
     private List<Item> applyFilters(List<Item> items,
                                      String search, String catToken, String qtySort) {
         if (!search.isEmpty()) {
@@ -256,7 +280,8 @@ public class InventoryController {
         return items;
     }
 
-    /** Cycles sort direction: "" → "asc" → "desc" → "". */
+    /** Cycles sort direction: "" → "asc" → "desc" → "". 
+     * "" means none, so: none → asc → desc → none*/
     private String nextSort(String current) {
         switch (current) {
             case "asc":  return "desc";
@@ -266,7 +291,9 @@ public class InventoryController {
     }
 
     // ── Callbacks ─────────────────────────────────────────────────────────────
-
+    /*builds action callbacks for inventory screen
+     * if user isCashier (aka !isManager), all actions are empty
+     * if user isManager, each action is wired to its handler */
     private InventoryView.InventoryActionCallback buildCallbacks(boolean isManager) {
         if (!isManager) {
             return new InventoryView.InventoryActionCallback() {
@@ -289,14 +316,15 @@ public class InventoryController {
     // ── Add Base Material ─────────────────────────────────────────────────────
 
     /**
-     * Opens the Add Base Material dialog. On save, creates a new
-     * {@link BaseMaterial} with a sequential ID and persists inventory.
+     * Opens the Add Base Material dialog. On save, generates a
+     *  sequential ID and persists inventory.
      * After saving, stays on the Base Material tab.
      */
     private void handleAddMaterial() {
         InventoryView.BaseMaterialFormResult r = InventoryView.showBaseMaterialDialog(null);
         if (r == null) return;
 
+        /* counts existing materials to generate the sequential ID */
         long matCount = system.getInventory().getAllItems().stream()
                 .filter(i -> i instanceof BaseMaterial).count() + 1;
         String id = String.format("MAT-%03d", matCount);
@@ -315,7 +343,7 @@ public class InventoryController {
     // ── Edit ──────────────────────────────────────────────────────────────────
 
     /**
-     * Opens the appropriate edit dialog for the item type.
+     * Opens the appropriate edit dialog for the item type. (product or base material)
      * After saving, returns to the same tab the item came from.
      *
      * @param item Item to edit (Product or BaseMaterial)
@@ -369,6 +397,10 @@ public class InventoryController {
         confirm.setHeaderText(null);
         confirm.showAndWait().ifPresent(btn -> {
             if (btn != ButtonType.YES) return;
+            
+            /*
+             * if deleting a base material, find all products that need it
+             * and mark them unavailable */
             if (item instanceof BaseMaterial) {
                 List<Product> affected = system.getMenu().getAllProducts().stream()
                         .filter(p -> p.getMaterialsNeeded().stream()
@@ -388,13 +420,12 @@ public class InventoryController {
     // ── Restock ───────────────────────────────────────────────────────────────
 
     /**
-     * Shows the restock quantity prompt for the given material, confirms the
-     * total cash-out cost, then delegates to
-     * {@link AppSystem#restockBaseMaterial} which handles stock update,
+     * Shows the restock quantity prompt for the given material,
+     * computes and confirms the total cash-out cost, then calls
+     * restockBaseMaterial() which handles stock update,
      * RESTOCK transaction recording, and persistence in one atomic call.
      *
-     * <b>Never</b> calls {@code material.addStock()} directly — that would
-     * bypass the transaction log and the persistence save.
+     * NEVER call material.addStock() directly as it bypasses the transaction log
      *
      * After restocking, stays on the Base Material tab.
      *
@@ -411,6 +442,7 @@ public class InventoryController {
                 int qty = Integer.parseInt(input.trim());
                 if (qty <= 0) { showError("Enter a positive quantity."); return; }
 
+                /* Calculate the total cost so that the manager can confirm before deducting balance */
                 double totalCost = material.getUnitCost() * qty;
                 Alert confirmDlg = new Alert(Alert.AlertType.CONFIRMATION,
                         "Restocking " + qty + " × " + material.getName()
@@ -429,6 +461,7 @@ public class InventoryController {
                     show();
                 });
             } catch (NumberFormatException e) {
+            	// shown if user typed something that is not a whole number (proper number format)
                 showError("Enter a valid integer.");
             }
         });

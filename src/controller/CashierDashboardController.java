@@ -22,20 +22,22 @@ import java.util.stream.Collectors;
 /**
  * Controller for the Cashier Dashboard.
  *
- * <p>Manages the active order, product grid filtering, checkout flow, and
- * screen navigation. VAT (5 %) is applied on the order subtotal in
- * {@link model.sales.Order#computeTotal()}; the cashier controller is not
- * responsible for tax calculation.</p>
+ * Manages the active order, product grid filtering, checkout flow, and screen navigation. 
+ * VAT (5 %) is applied on the order subtotal in compute total; 
+ * the cashier controller is not responsible for tax calculation.
  *
- * <p>Order IDs are generated sequentially via {@link AppSystem#nextOrderId()}
- * (e.g. ORD-001, ORD-002, …) instead of random UUIDs.</p>
+ * Order IDs are generated sequentially (e.g. ORD-001, ORD-002, …) instead of random UUIDs.
+ * 
+ * this is only when the Cashier logs in
+ * 
+ * Mix of view of customers and cashier.
  */
 public class CashierDashboardController {
-
+	// references should be final
     private final AppSystem       system;
     private final LoginController loginController;
 
-    /** The in-progress order. Replaced by a fresh order after each checkout. */
+    /** The in-progress order. Replaced by a fresh order after each checkout.*/
     private Order       activeOrder;
     /** Currently active product-type filter; null = show all. */
     private ProductType currentFilter = null;
@@ -43,7 +45,7 @@ public class CashierDashboardController {
     public CashierDashboardController(AppSystem system, LoginController loginController) {
         this.system          = system;
         this.loginController = loginController;
-        startNewOrder();
+        startNewOrder(); // this prepares empty order
     }
 
     // ── Show ──────────────────────────────────────────────────────────────────
@@ -51,11 +53,12 @@ public class CashierDashboardController {
     /**
      * Builds and displays the Cashier Dashboard scene.
      * Called on initial load and after any state change (product click,
-     * item removal, filter change, checkout).
+     * item removal, filter change, checkout). Does this only when the user that logged in is a cashier
      */
     public void show() {
         Cashier cashier = (Cashier) system.getCurrentUser();
 
+        
         List<Product>    products  = getFilteredProducts();
         List<OrderEntry> entries   = activeOrder.getOrderEntries();
         double subtotal            = activeOrder.getSubtotal();
@@ -63,15 +66,23 @@ public class CashierDashboardController {
         double total               = activeOrder.computeTotal();
 
         // Low-stock alerts include BOTH products and base materials for the cashier
+        /*Collects all low-stock items' names and put it on a list
+         * */
         List<String> lowStock = system.getInventory().getLowStockItems()
                 .stream().map(Item::getName).collect(Collectors.toList());
-
+      
+        /*Creates list of navigation items for the sidebar
+         * .NavItem is a nested class inside SidebarView. Each holds a label annd an action
+         * */
         List<SidebarView.NavItem> navItems = SidebarView.cashierNavItems(0,
                 this::onSellMerch,
                 this::goToInventory,
                 this::goToCashFlow,
                 this::onLogout);
 
+        /*Retrieves the single shared instance of SceneManager
+         * sets title and replaces the screen with a new scene built by the view [view.build()]
+         * */
         SceneManager.getInstance().setTitle("Polymerchism – Cashier Dashboard");
         SceneManager.getInstance().switchTo(
                 CashierDashboardView.build(
@@ -145,12 +156,10 @@ public class CashierDashboardController {
 
     /**
      * Finalises the active order:
-     * <ol>
-     *   <li>Validates the order and tendered amount.</li>
-     *   <li>Delegates to {@link AppSystem#processOrder} (deducts stock, records SALE).</li>
-     *   <li>Shows the receipt.</li>
-     *   <li>Starts a fresh order.</li>
-     * </ol>
+     *   Validates the order and tendered amount.
+     *   Delegates to processOrder which deducts stock, and records SALE
+     *   Shows the receipt.
+     *   Then starts a fresh order.
      *
      * @param amountTendered Cash amount entered by the cashier
      */
@@ -188,7 +197,7 @@ public class CashierDashboardController {
     /**
      * Navigate to the Cash Flow screen.
      * The cashier view of Cash Flow shows only SALE transactions
-     * (filtered in {@link CashFlowController}), not restocks or manual entries.
+     * (filtered in CashFlowController), not restocks or manual entries.
      */
     private void goToCashFlow() {
         new CashFlowController(system, loginController, this::show).show();
@@ -199,7 +208,8 @@ public class CashierDashboardController {
         currentFilter = null;
         show();
     }
-
+    
+    /* Resets the order on log out, and returns to welcome screen.*/
     private void onLogout() {
         system.logout();
         startNewOrder();
@@ -219,7 +229,7 @@ public class CashierDashboardController {
                 (Cashier) system.getCurrentUser());
     }
 
-    /** Returns the product list filtered by {@link #currentFilter}. */
+    /** Returns the product list filtered by currentFilter. */
     private List<Product> getFilteredProducts() {
         List<Product> all = system.getMenu().getAllProducts();
         if (currentFilter == null) return all;
@@ -227,7 +237,8 @@ public class CashierDashboardController {
                 .filter(p -> p.getProductType() == currentFilter)
                 .collect(Collectors.toList());
     }
-
+    
+    /* Displays alert which gets used throughout the controller to avoid too much repetition*/
     private void showAlert(Alert.AlertType type, String message) {
         Alert a = new Alert(type, message, ButtonType.OK);
         a.setHeaderText(null);
