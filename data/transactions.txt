@@ -1,27 +1,32 @@
 # txnId|timestamp|type|amount|description|orderId|runningBalance
-TXN-001|2026-05-14T03:53:14|CONVERSION|4000.00|Convert: 20× Abstraction Tee (S) (materials ₱2000.00 + printing ₱2000.00)|null|-4000.00
-TXN-002|2026-05-14T03:53:51|SALE|2572.50|Sale – Order #ORD-002 by Juan Dela Cruz|ORD-002|-1427.50
-TXN-003|2026-05-14T03:54:12|SALE|3888.47|Sale – Order #ORD-003 by Juan Dela Cruz|ORD-003|2460.97
-TXN-004|2026-05-14T04:00:31|MANUAL_OUT|5000.00|Operating Expense|null|-2539.04
-TXN-005|2026-05-14T04:00:39|CONVERSION|200.00|Convert: 1× Abstraction Tee (M) (materials ₱100.00 + printing ₱100.00)|null|-2739.04
-TXN-006|2026-05-14T04:00:40|CONVERSION|200.00|Convert: 1× Abstraction Tee (L) (materials ₱100.00 + printing ₱100.00)|null|-2939.04
-TXN-007|2026-05-14T04:00:44|CONVERSION|2000.00|Convert: 10× Abstraction Tee (L) (materials ₱1000.00 + printing ₱1000.00)|null|-4939.04
-TXN-008|2026-05-14T04:00:59|RESTOCK|50000.00|Restock: 500× Plain White Shirt (S) @ ₱100.00 each|null|-54939.04
-TXN-009|2026-05-14T04:22:47|SALE|1128.79|Sale – Order #ORD-006 by Juan Dela Cruz|ORD-006|-53810.25
-TXN-010|2026-05-15T01:14:30|CONVERSION|200.00|Convert: 1× Abstraction Tee (M) (materials ₱100.00 + printing ₱100.00)|null|-54010.25
-TXN-011|2026-05-15T01:14:46|CONVERSION|1000.00|Convert: 5× Abstraction Tee (M) (materials ₱500.00 + printing ₱500.00)|null|-55010.25
-TXN-012|2026-05-15T09:26:38|SALE|1102.50|Sale – Order #ORD-007 by Juan Dela Cruz|ORD-007|-53907.75
-TXN-013|2026-05-15T11:25:12|SALE|1365.32|Sale – Order #ORD-008 by Juan Dela Cruz|ORD-008|-52542.44
-TXN-014|2026-05-15T11:26:49|SALE|1522.58|Sale – Order #ORD-010 by KDC|ORD-010|-51019.85
-TXN-015|2026-05-15T11:32:06|SALE|1181.38|Sale – Order #ORD-011 by Juan Dela Cruz|ORD-011|-49838.47
-TXN-016|2026-05-15T11:33:01|SALE|78.88|Sale – Order #ORD-013 by KDC|ORD-013|-49759.60
-TXN-017|2026-05-15T13:34:42|CONVERSION|3400.00|Convert: 17× Abstraction Tee (S) (materials ₱1700.00 + printing ₱1700.00)|null|-53159.60
-TXN-018|2026-05-15T13:35:46|CONVERSION|3400.00|Convert: 17× Abstraction Tee (L) (materials ₱1700.00 + printing ₱1700.00)|null|-56559.60
-TXN-019|2026-05-15T13:35:53|CONVERSION|2800.00|Convert: 14× Abstraction Tee (M) (materials ₱1400.00 + printing ₱1400.00)|null|-59359.60
-TXN-020|2026-05-15T13:36:03|CONVERSION|4000.00|Convert: 20× Encapsulation Tee (S) (materials ₱2000.00 + printing ₱2000.00)|null|-63359.60
-TXN-021|2026-05-15T13:36:29|RESTOCK|1700.00|Restock: 17× Plain White Shirt (S) @ ₱100.00 each|null|-65059.60
-TXN-022|2026-05-15T13:36:50|RESTOCK|2000.00|Restock: 20× Plain White Shirt (M) @ ₱100.00 each|null|-67059.60
-TXN-023|2026-05-15T13:37:05|RESTOCK|1700.00|Restock: 17× Plain White Shirt (L) @ ₱100.00 each|null|-68759.60
-TXN-024|2026-05-15T13:52:44|CONVERSION|200.00|Convert: 2× Abstraction Tee (S) (printing ₱200.00)|null|-68959.60
-TXN-025|2026-05-15T13:53:28|RESTOCK|200.00|Restock: 2× Plain White Shirt (S) @ ₱100.00 each|null|-69159.60
-TXN-026|2026-05-15T14:50:55|CONVERSION|1400.00|Convert: 14× Encapsulation Tee (M) (printing ₱1400.00)|null|-70559.60
+TXN-001|2026-05-15T15:35:25|MANUAL_IN|150000.00|Capital Injection|null|150000.00
+TXN-002|2026-05-15T15:35:37|RESTOCK|3000.00|Restock: 30× Plain White Shirt (S) @ ₱100.00 each|null|147000.00
+TXN-003|2026-05-15T15:35:57|RESTOCK|3000.00|Restock: 30× Plain White Shirt (M) @ ₱100.00 each|null|144000.00
+TXN-004|2026-05-15T15:36:03|RESTOCK|3000.00|Restock: 30× Plain White Shirt (L) @ ₱100.00 each|null|141000.00
+TXN-005|2026-05-15T15:36:08|RESTOCK|3000.00|Restock: 30× Plain Black Shirt (S) @ ₱100.00 each|null|138000.00
+TXN-006|2026-05-15T15:36:13|RESTOCK|3000.00|Restock: 30× Plain Black Shirt (M) @ ₱100.00 each|null|135000.00
+TXN-007|2026-05-15T15:36:18|RESTOCK|3000.00|Restock: 30× Plain Black Shirt (L) @ ₱100.00 each|null|132000.00
+TXN-008|2026-05-15T15:36:22|RESTOCK|3000.00|Restock: 30× Plain Orange Shirt (S) @ ₱100.00 each|null|129000.00
+TXN-009|2026-05-15T15:36:26|RESTOCK|3000.00|Restock: 30× Plain Orange Shirt (M) @ ₱100.00 each|null|126000.00
+TXN-010|2026-05-15T15:36:31|RESTOCK|3000.00|Restock: 30× Plain Orange Shirt (L) @ ₱100.00 each|null|123000.00
+TXN-011|2026-05-15T15:36:36|RESTOCK|2130.00|Restock: 30× Plain White Tote Bag @ ₱71.00 each|null|120870.00
+TXN-012|2026-05-15T15:36:40|RESTOCK|2130.00|Restock: 30× Plain Black Tote Bag @ ₱71.00 each|null|118740.00
+TXN-013|2026-05-15T15:36:46|RESTOCK|2130.00|Restock: 30× Plain Orange Tote Bag @ ₱71.00 each|null|116610.00
+TXN-014|2026-05-15T15:36:50|RESTOCK|240.00|Restock: 30× Plain White Pin @ ₱8.00 each|null|116370.00
+TXN-015|2026-05-15T15:36:58|RESTOCK|240.00|Restock: 30× Plain Black Pin @ ₱8.00 each|null|116130.00
+TXN-016|2026-05-15T15:37:04|RESTOCK|240.00|Restock: 30× Plain Orange Pin @ ₱8.00 each|null|115890.00
+TXN-017|2026-05-15T15:37:30|CONVERSION|1000.00|Convert: 10× Abstraction Tee (S) (printing ₱1000.00)|null|114890.00
+TXN-018|2026-05-15T15:37:36|CONVERSION|1000.00|Convert: 10× Abstraction Tee (M) (printing ₱1000.00)|null|113890.00
+TXN-019|2026-05-15T15:37:39|CONVERSION|1000.00|Convert: 10× Abstraction Tee (L) (printing ₱1000.00)|null|112890.00
+TXN-020|2026-05-15T15:37:45|CONVERSION|1000.00|Convert: 10× Encapsulation Tee (S) (printing ₱1000.00)|null|111890.00
+TXN-021|2026-05-15T15:37:49|CONVERSION|1000.00|Convert: 10× Encapsulation Tee (M) (printing ₱1000.00)|null|110890.00
+TXN-022|2026-05-15T15:37:52|CONVERSION|1000.00|Convert: 10× Encapsulation Tee (L) (printing ₱1000.00)|null|109890.00
+TXN-023|2026-05-15T15:37:56|CONVERSION|1000.00|Convert: 10× Inheritance Tee (S) (printing ₱1000.00)|null|108890.00
+TXN-024|2026-05-15T15:38:00|CONVERSION|1000.00|Convert: 10× Inheritance Tee (M) (printing ₱1000.00)|null|107890.00
+TXN-025|2026-05-15T15:38:03|CONVERSION|1000.00|Convert: 10× Inheritance Tee (L) (printing ₱1000.00)|null|106890.00
+TXN-026|2026-05-15T15:38:13|CONVERSION|2000.00|Convert: 20× Abstraction Tote (printing ₱2000.00)|null|104890.00
+TXN-027|2026-05-15T15:38:20|CONVERSION|2000.00|Convert: 20× Encapsulation Tote (printing ₱2000.00)|null|102890.00
+TXN-028|2026-05-15T15:38:26|CONVERSION|2000.00|Convert: 20× Inheritance Tote (printing ₱2000.00)|null|100890.00
+TXN-029|2026-05-15T15:38:33|CONVERSION|100.00|Convert: 20× Abstraction Pin (printing ₱100.00)|null|100790.00
+TXN-030|2026-05-15T15:38:39|CONVERSION|100.00|Convert: 20× Encapsulation Pin (printing ₱100.00)|null|100690.00
+TXN-031|2026-05-15T15:38:45|CONVERSION|100.00|Convert: 20× Inheritance Pin (printing ₱100.00)|null|100590.00
