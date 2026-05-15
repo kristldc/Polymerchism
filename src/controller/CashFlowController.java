@@ -56,7 +56,7 @@ public class CashFlowController {
                         () -> new UsersController(system, loginController, this::show).show())
                 : SidebarView.cashierNavItems(2,
                         onBack,
-                        () -> new InventoryController(system, loginController, this::show).show(),
+                        () -> new InventoryController(system, loginController, onBack).show(),
                         this::show,
                         onBack);
 
