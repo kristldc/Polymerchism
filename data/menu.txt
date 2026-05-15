@@ -1,5 +1,5 @@
 # productId|name|category|description|stockQty|theme|productType|size|imagePath|isAvailable|profitPct|mat1Id:qty,...
-PRD-001|Abstraction Tee (S)|Tee|Abstraction themed t-shirt (small)|20|Abstraction|SHIRT|SMALL|src/assets/images/abstractiontee.png|true|250.0|MAT-S01:1
+PRD-001|Abstraction Tee (S)|Tee|Abstraction themed t-shirt (small)|22|Abstraction|SHIRT|SMALL|src/assets/images/abstractiontee.png|true|250.0|MAT-S01:1
 PRD-002|Abstraction Tee (M)|Tee|Abstraction themed t-shirt (medium)|18|Abstraction|SHIRT|MEDIUM|src/assets/images/abstractiontee.png|true|250.0|MAT-S02:1
 PRD-003|Abstraction Tee (L)|Tee|Abstraction themed t-shirt (large)|20|Abstraction|SHIRT|LARGE|src/assets/images/abstractiontee.png|true|250.0|MAT-S03:1
 PRD-004|Abstraction Tote|Tote|Abstraction themed tote bag|4|Abstraction|TOTE_BAG|N_A|src/assets/images/abstractiontote.png|true|182.0|MAT-T01:1
