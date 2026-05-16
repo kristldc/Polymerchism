@@ -6,9 +6,9 @@ A JavaFX desktop application for managing a small merchandise store. Built as th
 
 ## Group Members
 
+- Raven Cueto
 - Kristelle Dela Cruz
-- Member 2 *(replace with actual name)*
-- Member 3 *(replace with actual name)*
+- Reese Valledor
 
 ---
 
@@ -131,4 +131,4 @@ Each finished product is made by converting a base material (plain shirt/tote/pi
 ## Course
 
 **CMSC 22 — Object-Oriented Programming**  
-University of the Philippines Visayas
+University of the Philippines Los Baños
