@@ -125,10 +125,3 @@ Products are grouped by **theme** and **type**:
 | Inheritance | ✓ | ✓ | ✓ |
 
 Each finished product is made by converting a base material (plain shirt/tote/pin) plus a printing fee.
-
----
-
-## Course
-
-**CMSC 22 — Object-Oriented Programming**  
-University of the Philippines Los Baños
